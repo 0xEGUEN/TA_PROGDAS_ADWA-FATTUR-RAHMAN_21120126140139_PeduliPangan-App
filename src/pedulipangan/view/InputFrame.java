@@ -67,7 +67,7 @@ public class InputFrame extends JPanel {
         formCard.add(lblFormTitle, BorderLayout.NORTH);
 
         JPanel gridPanel = new JPanel(new GridBagLayout());
-        gridPanel.setBackground(UIStyle.CARD_WHITE);
+        gridPanel.setOpaque(false);
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(6, 6, 6, 12);
         gbc.fill = GridBagConstraints.HORIZONTAL;
@@ -97,7 +97,7 @@ public class InputFrame extends JPanel {
         gbc.gridx = 3;
         gbc.weightx = 0.5;
         cmbKategori = new JComboBox<>();
-        cmbKategori.setFont(UIStyle.FONT_BODY);
+        UIStyle.styleComboBox(cmbKategori);
         gridPanel.add(cmbKategori, gbc);
 
         // Baris 2: Berat Sisa (Gram) & Penyebab Sisa
@@ -124,7 +124,7 @@ public class InputFrame extends JPanel {
         gbc.gridx = 3;
         gbc.weightx = 0.5;
         cmbPenyebab = new JComboBox<>(DatabaseConnection.PENYEBAB_DEFAULT);
-        cmbPenyebab.setFont(UIStyle.FONT_BODY);
+        UIStyle.styleComboBox(cmbPenyebab);
         gridPanel.add(cmbPenyebab, gbc);
 
         // Baris 3: Tanggal Pencatatan & Tombol Hari Ini
@@ -138,7 +138,7 @@ public class InputFrame extends JPanel {
         gbc.gridx = 1;
         gbc.weightx = 0.5;
         JPanel tglPanel = new JPanel(new BorderLayout(8, 0));
-        tglPanel.setBackground(UIStyle.CARD_WHITE);
+        tglPanel.setOpaque(false);
         txtTanggal = new JTextField(LocalDate.now().toString());
         UIStyle.styleTextField(txtTanggal);
         JButton btnHariIni = UIStyle.createSecondaryButton("Hari Ini");
@@ -162,13 +162,13 @@ public class InputFrame extends JPanel {
         gbc.gridx = 3;
         gbc.weightx = 0.5;
         JPanel presetPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
-        presetPanel.setBackground(UIStyle.CARD_WHITE);
+        presetPanel.setOpaque(false);
         String[] menuCepat = {"Nasi Putih", "Sayur Sop", "Capcay", "Ayam Goreng"};
         for (int i = 0; i < menuCepat.length; i++) {
             final String namaPreset = menuCepat[i];
             JButton btnPreset = UIStyle.createSecondaryButton(namaPreset);
             btnPreset.setFont(UIStyle.FONT_SMALL);
-            btnPreset.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
+            btnPreset.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
             btnPreset.addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
@@ -191,11 +191,11 @@ public class InputFrame extends JPanel {
 
         // Baris Tombol Simpan & Reset
         JPanel actionPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        actionPanel.setBackground(UIStyle.CARD_WHITE);
+        actionPanel.setOpaque(false);
         JButton btnSimpan = UIStyle.createPrimaryButton("+ SIMPAN CATATAN SISA");
-        btnSimpan.setPreferredSize(new Dimension(210, 38));
+        btnSimpan.setPreferredSize(new Dimension(215, 40));
         JButton btnBersihkan = UIStyle.createSecondaryButton("Bersihkan Form");
-        btnBersihkan.setPreferredSize(new Dimension(140, 38));
+        btnBersihkan.setPreferredSize(new Dimension(145, 40));
 
         btnSimpan.addActionListener(new ActionListener() {
             @Override
@@ -222,7 +222,7 @@ public class InputFrame extends JPanel {
         historyCard.setLayout(new BorderLayout(10, 10));
 
         JPanel headerHistory = new JPanel(new BorderLayout());
-        headerHistory.setBackground(UIStyle.CARD_WHITE);
+        headerHistory.setOpaque(false);
         JLabel lblHistoryTitle = new JLabel("Riwayat Pencatatan Terbaru");
         lblHistoryTitle.setFont(UIStyle.FONT_SUBTITLE);
         lblHistoryTitle.setForeground(UIStyle.TEXT_DARK);

@@ -68,9 +68,9 @@ public class LaporanFrame extends JPanel {
         rbMingguan = new JRadioButton("Laporan Mingguan", true);
         rbBulanan = new JRadioButton("Laporan Bulanan");
 
-        rbHarian.setBackground(UIStyle.CARD_WHITE);
-        rbMingguan.setBackground(UIStyle.CARD_WHITE);
-        rbBulanan.setBackground(UIStyle.CARD_WHITE);
+        rbHarian.setOpaque(false);
+        rbMingguan.setOpaque(false);
+        rbBulanan.setOpaque(false);
         rbHarian.setFont(UIStyle.FONT_BODY);
         rbMingguan.setFont(UIStyle.FONT_BODY);
         rbBulanan.setFont(UIStyle.FONT_BODY);
@@ -135,7 +135,7 @@ public class LaporanFrame extends JPanel {
 
         // 3. Panel Tombol Cetak & Ekspor di Bawah
         JPanel exportPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
-        exportPanel.setBackground(UIStyle.CARD_WHITE);
+        exportPanel.setOpaque(false);
 
         JButton btnCetak = UIStyle.createPrimaryButton("Cetak Laporan (Print)");
         JButton btnEksporCSV = UIStyle.createSecondaryButton("Ekspor ke CSV (Excel)");

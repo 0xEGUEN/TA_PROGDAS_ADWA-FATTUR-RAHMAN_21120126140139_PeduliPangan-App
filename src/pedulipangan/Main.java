@@ -12,17 +12,16 @@ import pedulipangan.view.LoginFrame;
 public class Main {
 
     public static void main(String[] args) {
-        // 1. Inisialisasi Database SQLite dan Seeding Data Awal
+        // 1. Aktifkan kualitas rendering font anti-aliasing terbaik di Windows/Desktop
+        System.setProperty("awt.useSystemAAFontSettings", "on");
+        System.setProperty("swing.aatext", "true");
+
+        // 2. Inisialisasi Database SQLite dan Seeding Data Awal
         DatabaseConnection.initializeDatabase();
 
-        // 2. Konfigurasi Look and Feel agar tampilan Swing rapi di seluruh sistem operasi
+        // 3. Gunakan System Look and Feel agar kontrol native (FileChooser, ComboBox, Scrollbar) tampak modern
         try {
-            for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
         } catch (Exception e) {
             try {
                 UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
@@ -30,7 +29,7 @@ public class Main {
             }
         }
 
-        // 3. Jalankan Jendela Login pada Event Dispatch Thread (EDT)
+        // 4. Jalankan Jendela Login pada Event Dispatch Thread (EDT)
         SwingUtilities.invokeLater(new Runnable() {
             @Override
             public void run() {

@@ -73,7 +73,7 @@ public class DataMakananFrame extends JPanel {
 
         // Baris Filter 1: Nama, Kategori, Penyebab
         JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        row1.setBackground(UIStyle.CARD_WHITE);
+        row1.setOpaque(false);
 
         row1.add(new JLabel("Cari Makanan:"));
         txtCariNama = new JTextField(14);
@@ -86,7 +86,7 @@ public class DataMakananFrame extends JPanel {
         for (int i = 0; i < DatabaseConnection.KATEGORI_DEFAULT.length; i++) {
             cmbFilterKategori.addItem(DatabaseConnection.KATEGORI_DEFAULT[i]);
         }
-        cmbFilterKategori.setFont(UIStyle.FONT_BODY);
+        UIStyle.styleComboBox(cmbFilterKategori);
         row1.add(cmbFilterKategori);
 
         row1.add(new JLabel("Penyebab:"));
@@ -95,12 +95,12 @@ public class DataMakananFrame extends JPanel {
         for (int i = 0; i < DatabaseConnection.PENYEBAB_DEFAULT.length; i++) {
             cmbFilterPenyebab.addItem(DatabaseConnection.PENYEBAB_DEFAULT[i]);
         }
-        cmbFilterPenyebab.setFont(UIStyle.FONT_BODY);
+        UIStyle.styleComboBox(cmbFilterPenyebab);
         row1.add(cmbFilterPenyebab);
 
         // Baris Filter 2: Rentang Tanggal & Tombol Cari / Reset
         JPanel row2 = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        row2.setBackground(UIStyle.CARD_WHITE);
+        row2.setOpaque(false);
 
         row2.add(new JLabel("Tanggal Dari:"));
         txtTanggalDari = new JTextField(10);
@@ -178,10 +178,10 @@ public class DataMakananFrame extends JPanel {
 
         // 3. Panel Bawah: Tombol CRUD & Ringkasan Data
         JPanel bottomBar = new JPanel(new BorderLayout());
-        bottomBar.setBackground(UIStyle.CARD_WHITE);
+        bottomBar.setOpaque(false);
 
         JPanel crudButtons = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        crudButtons.setBackground(UIStyle.CARD_WHITE);
+        crudButtons.setOpaque(false);
 
         JButton btnTambah = UIStyle.createPrimaryButton("+ Tambah Data");
         JButton btnEdit = UIStyle.createSecondaryButton("Edit Data Terpilih");

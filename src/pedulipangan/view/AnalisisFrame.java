@@ -62,7 +62,7 @@ public class AnalisisFrame extends JPanel {
         topBar.setLayout(new BorderLayout());
 
         JPanel sortPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        sortPanel.setBackground(UIStyle.CARD_WHITE);
+        sortPanel.setOpaque(false);
 
         JLabel lblSort = new JLabel("Urutkan Analisis Berdasarkan (Algoritma Sorting):");
         lblSort.setFont(UIStyle.FONT_BOLD);
@@ -73,7 +73,7 @@ public class AnalisisFrame extends JPanel {
             "2. Jumlah Pencatatan Terbanyak (Frekuensi)",
             "3. Kategori dengan Tingkat Pemborosan Tertinggi"
         });
-        cmbKriteriaUrutan.setFont(UIStyle.FONT_BODY);
+        UIStyle.styleComboBox(cmbKriteriaUrutan);
         cmbKriteriaUrutan.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -126,7 +126,7 @@ public class AnalisisFrame extends JPanel {
         JPanel chartContainer = new JPanel(new GridLayout(2, 1, 0, 10));
         chartContainer.setBackground(UIStyle.ColorBG_NEUTRAL);
         grafikKategori = new UIStyle.GrafikBarPanel("Persentase Pemborosan per Kategori", UIStyle.PRIMARY_GREEN);
-        grafikPenyebab = new UIStyle.GrafikBarPanel("Persentase Penyebab Pemborosan", UIStyle.ACCENT_GREEN);
+        grafikPenyebab = new UIStyle.GrafikBarPanel("Persentase Penyebab Pemborosan", UIStyle.INFO_TEAL);
         chartContainer.add(grafikKategori);
         chartContainer.add(grafikPenyebab);
         upperSplit.add(chartContainer);
@@ -155,9 +155,9 @@ public class AnalisisFrame extends JPanel {
         add(centerContainer, BorderLayout.CENTER);
 
         // 3. Panel Bawah: Kesimpulan Evaluasi & Rekomendasi Pengelola Kantin
-        JPanel recomCard = UIStyle.createCardPanel(12, 18, 12, 18);
+        JPanel recomCard = new UIStyle.RoundedCardPanel(16, UIStyle.LIGHT_GREEN_BG, UIStyle.SOFT_GREEN_BORDER, null);
         recomCard.setLayout(new BorderLayout(8, 4));
-        recomCard.setBackground(UIStyle.LIGHT_GREEN_BG);
+        recomCard.setBorder(BorderFactory.createEmptyBorder(14, 20, 14, 20));
 
         JLabel lblRecomHeader = new JLabel("Kesimpulan Evaluasi & Rekomendasi Pengambilan Keputusan:");
         lblRecomHeader.setFont(UIStyle.FONT_BOLD);
