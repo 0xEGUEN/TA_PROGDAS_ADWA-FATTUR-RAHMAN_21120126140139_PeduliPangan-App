@@ -71,6 +71,11 @@
 - Pembuatan laporan **Harian**, **Mingguan**, dan **Bulanan**.
 - Fitur **Cetak Laporan (*Print*)**, **Ekspor ke CSV (Excel)**, dan **Simpan Dokumen TXT**.
 
+### G. Panel Administrasi & Pengaturan Akun (`adminpanel`)
+- **Manajemen Akun Pengguna**: Tambah akun baru (`PENGELOLA` / `PETUGAS`), edit profil & role, serta hapus akun dengan proteksi akun aktif dan admin terakhir.
+- **Pengaturan & Reset Password Login**: Ganti password cepat untuk akun yang sedang login (dengan verifikasi password lama) serta fitur *Atur / Reset Password* oleh Pengelola (otomatis di-*hash* dengan **SHA-256**).
+- **Master Kategori & Pemeliharaan Database**: Tambah/ubah/hapus kategori makanan serta fitur muat ulang data contoh 7 hari atau pengosongan catatan database.
+
 ---
 
 ## 4. Penerapan Materi Pemrograman & OOP
@@ -85,6 +90,9 @@
 | **Sorting (Selection Sort)** | Pengurutan catatan dan rekap makanan berdasarkan berat terbesar, frekuensi terbanyak, serta pengurutan paralel Array kategori tertinggi. | `SortingService` |
 | **Operasi Aritmatika** | Total berat ($\sum w_i$), rata-rata ($\bar{w} = \frac{\sum w_i}{n}$), persentase kategori, dan persentase penyebab. | `AnalisisService` |
 | **OOP (Encapsulation, Inheritance, Polymorphism)** | Atribut `private`/`protected` dengan getter/setter, `CatatanSisa extends Makanan`, constructor overloading, dan *method overriding* `getRingkasanInfo()`. | `Makanan`, `CatatanSisa`, `Kategori`, `Pengguna` |
+
+> **Dokumentasi Lengkap Pemetaan Modul Praktikum (Modul 1 s/d Modul 8):**  
+> Lihat **[`PEMETAAN_MODUL_PRAKTIKUM.md`](PEMETAAN_MODUL_PRAKTIKUM.md)** untuk penjelasan detail dan bukti potongan kode setiap modul.
 
 ---
 
@@ -192,8 +200,10 @@ PeduliPangan-App/
 │           ├── InputFrame.java
 │           ├── DataMakananFrame.java
 │           ├── AnalisisFrame.java
-│           └── LaporanFrame.java
+│           ├── LaporanFrame.java
+│           └── adminpanel.java
 ├── jalankan.bat                         # Script kompilasi & jalankan aplikasi (Windows)
+├── PEMETAAN_MODUL_PRAKTIKUM.md          # Pemetaan lengkap Modul 1 s/d Modul 8 beserta bukti kode
 ├── DOKUMENTASI_SISTEM.md                # Dokumentasi analisis, perancangan & pengujian lengkap
 └── README.md
 ```
