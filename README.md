@@ -150,7 +150,10 @@ classDiagram
     Kategori "1" <-- "*" CatatanSisa : kategoriId
 ```
 
-> Dokumentasi teknis lengkap meliputi **Flowchart**, **Use Case Diagram**, **Activity Diagram**, **Skema DDL SQLite**, dan **Wireframe UI** tersedia pada file [DOKUMENTASI_SISTEM.md](DOKUMENTASI_SISTEM.md).
+> Dokumentasi lengkap tersedia di dalam folder **[`docs/`](docs/)**:
+> - **[`docs/CARA_MENJALANKAN.md`](docs/CARA_MENJALANKAN.md)**: Panduan langkah demi langkah menjalankan aplikasi lewat `jalankan.bat`, Terminal, IntelliJ IDEA, NetBeans, dan VS Code.
+> - **[`docs/PANDUAN_PENGGUNA.md`](docs/PANDUAN_PENGGUNA.md)**: Panduan penggunaan setiap menu dan fitur aplikasi bagi Petugas dan Pengelola Kantin.
+> - **[`docs/RANCANGAN_SISTEM.md`](docs/RANCANGAN_SISTEM.md)** & **[`DOKUMENTASI_SISTEM.md`](DOKUMENTASI_SISTEM.md)**: Dokumentasi Flowchart, Use Case Diagram, Activity Diagram, ERD, Class Diagram, dan Hasil Pengujian.
 
 ---
 
@@ -158,6 +161,10 @@ classDiagram
 
 ```text
 PeduliPangan-App/
+├── docs/
+│   ├── CARA_MENJALANKAN.md              # Panduan instalasi & cara menjalankan aplikasi
+│   ├── PANDUAN_PENGGUNA.md              # Panduan pemakaian fitur aplikasi
+│   └── RANCANGAN_SISTEM.md              # Diagram arsitektur, ERD, Flowchart & Class Diagram
 ├── lib/
 │   └── sqlite-jdbc.jar                  # Driver SQLite JDBC
 ├── src/
