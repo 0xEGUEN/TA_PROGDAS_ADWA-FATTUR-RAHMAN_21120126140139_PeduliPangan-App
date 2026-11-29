@@ -1,0 +1,16 @@
+# Compiled class files
+build/
+*.class
+
+# Temporary test files
+pedulipangan_test.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# IDE temporary files
+.idea/
+*.iml
+nbproject/private/
+.DS_Store
+Thumbs.db

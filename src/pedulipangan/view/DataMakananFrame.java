@@ -1,0 +1,482 @@
+package pedulipangan.view;
+
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.GridLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
+import pedulipangan.database.DatabaseConnection;
+import pedulipangan.model.CatatanSisa;
+import pedulipangan.model.Kategori;
+import pedulipangan.service.AnalisisService;
+import pedulipangan.service.MakananService;
+import pedulipangan.service.SearchingService;
+
+/**
+ * Halaman Manajemen Data Sisa Makanan (DataMakananFrame).
+ * Menyediakan fitur Tampil Tabel, Tambah, Edit, Hapus, Pencarian (Searching),
+ * dan Filter kombinasi berdasarkan Nama, Kategori, Penyebab, serta Rentang Tanggal.
+ */
+public class DataMakananFrame extends JPanel {
+
+    private final MakananService makananService;
+    private final SearchingService searchingService;
+    private final AnalisisService analisisService;
+    private final Runnable onDataChangedCallback;
+
+    private JTextField txtCariNama;
+    private JComboBox<String> cmbFilterKategori;
+    private JComboBox<String> cmbFilterPenyebab;
+    private JTextField txtTanggalDari;
+    private JTextField txtTanggalSampai;
+
+    private JTable tblCatatan;
+    private DefaultTableModel tableModel;
+    private JLabel lblInfoRingkasan;
+
+    private ArrayList<CatatanSisa> daftarDataDitampilkan = new ArrayList<>();
+
+    public DataMakananFrame(MakananService makananService,
+                            SearchingService searchingService,
+                            AnalisisService analisisService,
+                            Runnable onDataChangedCallback) {
+        this.makananService = makananService;
+        this.searchingService = searchingService;
+        this.analisisService = analisisService;
+        this.onDataChangedCallback = onDataChangedCallback;
+        initComponents();
+        muatDanTampilkanData();
+    }
+
+    private void initComponents() {
+        setLayout(new BorderLayout(14, 14));
+        setBackground(UIStyle.ColorBG_NEUTRAL);
+        setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
+
+        // 1. Panel Filter & Pencarian di bagian Atas
+        JPanel filterCard = UIStyle.createCardPanel(14, 18, 14, 18);
+        filterCard.setLayout(new GridLayout(2, 1, 8, 8));
+
+        // Baris Filter 1: Nama, Kategori, Penyebab
+        JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        row1.setBackground(UIStyle.CARD_WHITE);
+
+        row1.add(new JLabel("Cari Makanan:"));
+        txtCariNama = new JTextField(14);
+        UIStyle.styleTextField(txtCariNama);
+        row1.add(txtCariNama);
+
+        row1.add(new JLabel("Kategori:"));
+        cmbFilterKategori = new JComboBox<>();
+        cmbFilterKategori.addItem("Semua");
+        for (int i = 0; i < DatabaseConnection.KATEGORI_DEFAULT.length; i++) {
+            cmbFilterKategori.addItem(DatabaseConnection.KATEGORI_DEFAULT[i]);
+        }
+        cmbFilterKategori.setFont(UIStyle.FONT_BODY);
+        row1.add(cmbFilterKategori);
+
+        row1.add(new JLabel("Penyebab:"));
+        cmbFilterPenyebab = new JComboBox<>();
+        cmbFilterPenyebab.addItem("Semua");
+        for (int i = 0; i < DatabaseConnection.PENYEBAB_DEFAULT.length; i++) {
+            cmbFilterPenyebab.addItem(DatabaseConnection.PENYEBAB_DEFAULT[i]);
+        }
+        cmbFilterPenyebab.setFont(UIStyle.FONT_BODY);
+        row1.add(cmbFilterPenyebab);
+
+        // Baris Filter 2: Rentang Tanggal & Tombol Cari / Reset
+        JPanel row2 = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        row2.setBackground(UIStyle.CARD_WHITE);
+
+        row2.add(new JLabel("Tanggal Dari:"));
+        txtTanggalDari = new JTextField(10);
+        UIStyle.styleTextField(txtTanggalDari);
+        txtTanggalDari.setToolTipText("Format YYYY-MM-DD (Kosongkan jika tanpa batas awal)");
+        row2.add(txtTanggalDari);
+
+        row2.add(new JLabel("Sampai:"));
+        txtTanggalSampai = new JTextField(10);
+        UIStyle.styleTextField(txtTanggalSampai);
+        txtTanggalSampai.setToolTipText("Format YYYY-MM-DD (Kosongkan jika tanpa batas akhir)");
+        row2.add(txtTanggalSampai);
+
+        JButton btnCari = UIStyle.createPrimaryButton("Terapkan Filter / Cari");
+        JButton btnReset = UIStyle.createSecondaryButton("Reset Filter");
+        JButton btnCariId = UIStyle.createSecondaryButton("Cari ID (Binary Search)");
+
+        btnCari.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                jalankanPencarianDanFilter();
+            }
+        });
+        txtCariNama.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                jalankanPencarianDanFilter();
+            }
+        });
+
+        btnReset.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                txtCariNama.setText("");
+                cmbFilterKategori.setSelectedIndex(0);
+                cmbFilterPenyebab.setSelectedIndex(0);
+                txtTanggalDari.setText("");
+                txtTanggalSampai.setText("");
+                muatDanTampilkanData();
+            }
+        });
+
+        btnCariId.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                cariDenganBinarySearch();
+            }
+        });
+
+        row2.add(btnCari);
+        row2.add(btnReset);
+        row2.add(btnCariId);
+
+        filterCard.add(row1);
+        filterCard.add(row2);
+        add(filterCard, BorderLayout.NORTH);
+
+        // 2. Panel Tabel Data Utama
+        JPanel tableCard = UIStyle.createCardPanel(16, 18, 16, 18);
+        tableCard.setLayout(new BorderLayout(10, 10));
+
+        String[] kolom = {"ID", "Tanggal Pencatatan", "Nama Makanan", "Kategori", "Berat Sisa (Gram)", "Penyebab Sisa"};
+        tableModel = new DefaultTableModel(kolom, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+
+        tblCatatan = new JTable(tableModel);
+        UIStyle.styleTable(tblCatatan);
+        JScrollPane scrollPane = new JScrollPane(tblCatatan);
+        scrollPane.setBorder(BorderFactory.createLineBorder(UIStyle.BORDER_LIGHT));
+        tableCard.add(scrollPane, BorderLayout.CENTER);
+
+        // 3. Panel Bawah: Tombol CRUD & Ringkasan Data
+        JPanel bottomBar = new JPanel(new BorderLayout());
+        bottomBar.setBackground(UIStyle.CARD_WHITE);
+
+        JPanel crudButtons = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        crudButtons.setBackground(UIStyle.CARD_WHITE);
+
+        JButton btnTambah = UIStyle.createPrimaryButton("+ Tambah Data");
+        JButton btnEdit = UIStyle.createSecondaryButton("Edit Data Terpilih");
+        JButton btnHapus = UIStyle.createDangerButton("Hapus Data Terpilih");
+
+        btnTambah.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                tampilkanDialogTambahAtauEdit(null);
+            }
+        });
+
+        btnEdit.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                CatatanSisa terpilih = getCatatanTerpilih();
+                if (terpilih == null) {
+                    JOptionPane.showMessageDialog(DataMakananFrame.this,
+                            "Pilih satu baris catatan pada tabel terlebih dahulu untuk diedit.",
+                            "Pilih Data", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+                tampilkanDialogTambahAtauEdit(terpilih);
+            }
+        });
+
+        btnHapus.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                hapusCatatanTerpilih();
+            }
+        });
+
+        crudButtons.add(btnTambah);
+        crudButtons.add(btnEdit);
+        crudButtons.add(btnHapus);
+
+        lblInfoRingkasan = new JLabel("Menampilkan 0 catatan (Total Berat: 0,0 gram)");
+        lblInfoRingkasan.setFont(UIStyle.FONT_BOLD);
+        lblInfoRingkasan.setForeground(UIStyle.PRIMARY_GREEN);
+
+        bottomBar.add(crudButtons, BorderLayout.WEST);
+        bottomBar.add(lblInfoRingkasan, BorderLayout.EAST);
+
+        tableCard.add(bottomBar, BorderLayout.SOUTH);
+        add(tableCard, BorderLayout.CENTER);
+    }
+
+    /**
+     * Memuat seluruh data dari SQLite dan menampilkannya ke dalam tabel.
+     */
+    public final void muatDanTampilkanData() {
+        ArrayList<CatatanSisa> semua = makananService.ambilSemuaCatatan();
+        perbaruiIsiTabel(semua);
+    }
+
+    /**
+     * Menjalankan algoritma pencarian (SearchingService) berdasarkan filter input pengguna.
+     */
+    private void jalankanPencarianDanFilter() {
+        String keyword = txtCariNama.getText() != null ? txtCariNama.getText().trim() : "";
+        String kategori = (String) cmbFilterKategori.getSelectedItem();
+        String penyebab = (String) cmbFilterPenyebab.getSelectedItem();
+        String dariStr = txtTanggalDari.getText() != null ? txtTanggalDari.getText().trim() : "";
+        String sampaiStr = txtTanggalSampai.getText() != null ? txtTanggalSampai.getText().trim() : "";
+
+        LocalDate tglDari = null;
+        LocalDate tglSampai = null;
+
+        try {
+            if (!dariStr.isEmpty()) {
+                tglDari = LocalDate.parse(dariStr);
+            }
+            if (!sampaiStr.isEmpty()) {
+                tglSampai = LocalDate.parse(sampaiStr);
+            }
+        } catch (DateTimeParseException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Format tanggal filter harus YYYY-MM-DD (contoh: 2026-11-29).",
+                    "Format Tanggal Tidak Valid", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        ArrayList<CatatanSisa> semua = makananService.ambilSemuaCatatan();
+        ArrayList<CatatanSisa> hasil = searchingService.cariMakanan(
+                semua, keyword, kategori, penyebab, tglDari, tglSampai
+        );
+        perbaruiIsiTabel(hasil);
+    }
+
+    /**
+     * Mencari catatan sisa makanan berdasarkan ID menggunakan algoritma Binary Search.
+     */
+    private void cariDenganBinarySearch() {
+        String inputId = JOptionPane.showInputDialog(
+                this,
+                "Masukkan ID Catatan Sisa yang ingin dicari:",
+                "Pencarian Cepat ID (Binary Search)",
+                JOptionPane.QUESTION_MESSAGE
+        );
+        if (inputId == null || inputId.trim().isEmpty()) {
+            return;
+        }
+        try {
+            int targetId = Integer.parseInt(inputId.trim());
+            ArrayList<CatatanSisa> semua = makananService.ambilSemuaCatatan();
+            CatatanSisa ditemukan = searchingService.cariBerdasarkanIdBinarySearch(semua, targetId);
+            if (ditemukan != null) {
+                ArrayList<CatatanSisa> satuHasil = new ArrayList<>();
+                satuHasil.add(ditemukan);
+                perbaruiIsiTabel(satuHasil);
+                JOptionPane.showMessageDialog(this,
+                        "Data ditemukan:\n" + ditemukan.getRingkasanInfo(),
+                        "Hasil Binary Search", JOptionPane.INFORMATION_MESSAGE);
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "Catatan dengan ID #" + targetId + " tidak ditemukan.",
+                        "Hasil Binary Search", JOptionPane.WARNING_MESSAGE);
+            }
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "ID harus berupa angka bulat positif!",
+                    "Input Tidak Valid", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    private void perbaruiIsiTabel(ArrayList<CatatanSisa> daftarData) {
+        this.daftarDataDitampilkan = (daftarData != null) ? daftarData : new ArrayList<CatatanSisa>();
+        tableModel.setRowCount(0);
+
+        for (int i = 0; i < daftarDataDitampilkan.size(); i++) {
+            CatatanSisa c = daftarDataDitampilkan.get(i);
+            tableModel.addRow(new Object[]{
+                c.getId(),
+                c.getTanggalPencatatan().toString(),
+                c.getNamaMakanan(),
+                c.getNamaKategori(),
+                String.format("%,.1f", c.getBeratSisa()),
+                c.getPenyebab()
+            });
+        }
+
+        double totalBerat = analisisService.hitungTotalSisa(daftarDataDitampilkan);
+        double rataRata = analisisService.hitungRataRataSisa(daftarDataDitampilkan);
+        lblInfoRingkasan.setText(String.format(
+                "Menampilkan %d catatan | Total Berat: %,.1f g | Rata-rata: %,.1f g",
+                daftarDataDitampilkan.size(), totalBerat, rataRata
+        ));
+    }
+
+    private CatatanSisa getCatatanTerpilih() {
+        int row = tblCatatan.getSelectedRow();
+        if (row < 0 || row >= daftarDataDitampilkan.size()) {
+            return null;
+        }
+        return daftarDataDitampilkan.get(row);
+    }
+
+    /**
+     * Menampilkan dialog form untuk menambah atau mengedit catatan sisa makanan.
+     */
+    private void tampilkanDialogTambahAtauEdit(CatatanSisa catatanEdit) {
+        boolean modeEdit = (catatanEdit != null);
+
+        JTextField txtNama = new JTextField(modeEdit ? catatanEdit.getNamaMakanan() : "", 20);
+        ArrayList<Kategori> daftarKat = makananService.ambilSemuaKategori();
+        JComboBox<Kategori> cmbKat = new JComboBox<>(daftarKat.toArray(new Kategori[0]));
+        if (modeEdit) {
+            for (int i = 0; i < cmbKat.getItemCount(); i++) {
+                if (cmbKat.getItemAt(i).getId() == catatanEdit.getKategoriId()) {
+                    cmbKat.setSelectedIndex(i);
+                    break;
+                }
+            }
+        }
+
+        JTextField txtBerat = new JTextField(modeEdit ? String.valueOf(catatanEdit.getBeratSisa()) : "", 20);
+        JComboBox<String> cmbSebab = new JComboBox<>(DatabaseConnection.PENYEBAB_DEFAULT);
+        if (modeEdit) {
+            cmbSebab.setSelectedItem(catatanEdit.getPenyebab());
+        }
+
+        JTextField txtTgl = new JTextField(
+                modeEdit ? catatanEdit.getTanggalPencatatan().toString() : LocalDate.now().toString(), 20
+        );
+
+        JPanel formPanel = new JPanel(new GridLayout(0, 1, 4, 4));
+        formPanel.add(new JLabel("Nama Makanan:"));
+        formPanel.add(txtNama);
+        formPanel.add(new JLabel("Kategori Makanan:"));
+        formPanel.add(cmbKat);
+        formPanel.add(new JLabel("Berat Sisa (Gram):"));
+        formPanel.add(txtBerat);
+        formPanel.add(new JLabel("Penyebab Sisa:"));
+        formPanel.add(cmbSebab);
+        formPanel.add(new JLabel("Tanggal Pencatatan (YYYY-MM-DD):"));
+        formPanel.add(txtTgl);
+
+        int res = JOptionPane.showConfirmDialog(
+                this,
+                formPanel,
+                modeEdit ? "Edit Catatan Sisa #" + catatanEdit.getId() : "Tambah Catatan Sisa Makanan",
+                JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.PLAIN_MESSAGE
+        );
+
+        if (res != JOptionPane.OK_OPTION) {
+            return;
+        }
+
+        String nama = txtNama.getText() != null ? txtNama.getText().trim() : "";
+        Kategori kat = (Kategori) cmbKat.getSelectedItem();
+        String beratStr = txtBerat.getText() != null ? txtBerat.getText().trim().replace(',', '.') : "";
+        String sebab = (String) cmbSebab.getSelectedItem();
+        String tglStr = txtTgl.getText() != null ? txtTgl.getText().trim() : "";
+
+        double berat;
+        try {
+            berat = Double.parseDouble(beratStr);
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Berat sisa harus berupa angka valid!", "Validasi", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        LocalDate tanggal;
+        try {
+            tanggal = LocalDate.parse(tglStr);
+        } catch (DateTimeParseException ex) {
+            JOptionPane.showMessageDialog(this, "Format tanggal harus YYYY-MM-DD!", "Validasi", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int katId = (kat != null) ? kat.getId() : 5;
+        String namaKat = (kat != null) ? kat.getNamaKategori() : "Lainnya";
+
+        String pesanError = makananService.validasiCatatan(nama, katId, berat, sebab, tanggal);
+        if (pesanError != null) {
+            JOptionPane.showMessageDialog(this, pesanError, "Validasi", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        boolean sukses;
+        if (modeEdit) {
+            CatatanSisa diperbarui = new CatatanSisa(
+                    catatanEdit.getId(), nama, katId, namaKat, berat, sebab, tanggal
+            );
+            sukses = makananService.perbaruiCatatan(diperbarui);
+        } else {
+            CatatanSisa baru = new CatatanSisa(nama, katId, namaKat, berat, sebab, tanggal);
+            sukses = makananService.tambahCatatan(baru);
+        }
+
+        if (sukses) {
+            muatDanTampilkanData();
+            if (onDataChangedCallback != null) {
+                onDataChangedCallback.run();
+            }
+            JOptionPane.showMessageDialog(this,
+                    modeEdit ? "Data catatan berhasil diperbarui." : "Data catatan baru berhasil ditambahkan.",
+                    "Sukses", JOptionPane.INFORMATION_MESSAGE);
+        } else {
+            JOptionPane.showMessageDialog(this, "Operasi database gagal dilakukan.", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    /**
+     * Menghapus baris catatan yang dipilih setelah konfirmasi pengguna.
+     */
+    private void hapusCatatanTerpilih() {
+        CatatanSisa terpilih = getCatatanTerpilih();
+        if (terpilih == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Pilih satu baris catatan pada tabel terlebih dahulu untuk dihapus.",
+                    "Pilih Data", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int konfirmasi = JOptionPane.showConfirmDialog(
+                this,
+                String.format("Apakah Anda yakin ingin menghapus catatan #%d (%s - %.1f g)?",
+                        terpilih.getId(), terpilih.getNamaMakanan(), terpilih.getBeratSisa()),
+                "Konfirmasi Hapus Data",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (konfirmasi == JOptionPane.YES_OPTION) {
+            if (makananService.hapusCatatan(terpilih.getId())) {
+                muatDanTampilkanData();
+                if (onDataChangedCallback != null) {
+                    onDataChangedCallback.run();
+                }
+                JOptionPane.showMessageDialog(this, "Catatan berhasil dihapus.", "Terhapus", JOptionPane.INFORMATION_MESSAGE);
+            } else {
+                JOptionPane.showMessageDialog(this, "Gagal menghapus catatan dari database.", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+}
