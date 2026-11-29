@@ -58,17 +58,18 @@ java -cp "build:lib/sqlite-jdbc.jar" pedulipangan.Main
 
 ---
 
-## 4. Cara 3: Menjalankan melalui IntelliJ IDEA
+## 4. Cara 3: Menjalankan melalui IntelliJ IDEA (Sudah Terkonfigurasi Otomatis)
 
-1. Buka **IntelliJ IDEA**, klik **File -> Open...**, lalu pilih folder proyek `PeduliPangan-App` (`tugas akhir`).
-2. Klik kanan pada folder **`src`** di panel kiri -> pilih **Mark Directory as -> Sources Root** (jika belum berwarna biru).
-3. Tambahkan library SQLite JDBC:
-   - Buka menu **File -> Project Structure...** (`Ctrl + Alt + Shift + S`).
-   - Pilih tab **Libraries** (atau **Modules -> Dependencies**).
-   - Klik tombol **`+`** -> pilih **Java**.
-   - Arahkan ke file **`lib/sqlite-jdbc.jar`** di dalam folder proyek -> klik **OK** -> klik **Apply**.
-4. Buka file **`src/pedulipangan/Main.java`**.
-5. Klik ikon **Run (`▶`)** di sebelah `public static void main(String[] args)` atau tekan `Shift + F10`.
+Proyek ini sudah dilengkapi dengan konfigurasi native **IntelliJ IDEA** (`PeduliPangan.iml` dan folder `.idea/`) sehingga folder `src/`, library `lib/sqlite-jdbc.jar`, serta konfigurasi *Run* langsung dikenali secara otomatis:
+
+1. Buka **IntelliJ IDEA**, klik **File -> Open...**, lalu pilih folder proyek **`PeduliPangan-App`** (`tugas akhir`).
+2. Jika muncul notifikasi kuning *"Project JDK is not defined"* di bagian atas editor, klik **Setup SDK** di pojok kanan atas dan pilih JDK yang terpasang di komputer Anda (misal JDK 1.8 / 11 / 17 / 21).
+3. Di pojok kanan atas toolbar IntelliJ IDEA, sudah tersedia **2 Run Configuration** siap pakai:
+   - **`Jalankan PeduliPangan`** — untuk membuka aplikasi utama GUI (`pedulipangan.Main`).
+   - **`Pengujian Sistem (Tahap 4)`** — untuk menjalankan 33 pengujian otomatis (`pedulipangan.PengujianSistem`).
+4. Pilih **`Jalankan PeduliPangan`** lalu klik tombol hijau **Run (`▶`)** atau tekan `Shift + F10`.
+
+*(Catatan: Jika Anda ingin memeriksa atau menambahkan library secara manual, buka **File -> Project Structure (`Ctrl + Alt + Shift + S`) -> Libraries**, di mana `sqlite-jdbc` sudah terhubung ke `lib/sqlite-jdbc.jar`).*
 
 ---
 

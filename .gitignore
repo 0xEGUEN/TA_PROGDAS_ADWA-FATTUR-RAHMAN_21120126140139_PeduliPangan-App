@@ -1,5 +1,6 @@
 # Compiled class files
 build/
+out/
 *.class
 
 # Temporary test files
@@ -8,9 +9,13 @@ pedulipangan_test.db
 *.db-wal
 *.db-shm
 
-# IDE temporary files
-.idea/
-*.iml
+# User-specific IDE files (keep shared .idea config and PeduliPangan.iml tracked)
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/usage.statistics.xml
+.idea/dictionaries/
+.idea/shelf/
+.idea/caches/
 nbproject/private/
 .DS_Store
 Thumbs.db
