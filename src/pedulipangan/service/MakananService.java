@@ -266,4 +266,93 @@ public class MakananService {
         }
         return daftarKategori;
     }
+
+    /**
+     * Menambahkan kategori makanan baru ke tabel kategori.
+     */
+    public boolean tambahKategori(String namaKategori) {
+        if (namaKategori == null || namaKategori.trim().isEmpty()) {
+            return false;
+        }
+        String sql = "INSERT INTO kategori (nama_kategori) VALUES (?)";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, namaKategori.trim());
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Gagal menambah kategori baru: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Memperbarui nama kategori makanan berdasarkan ID.
+     */
+    public boolean perbaruiKategori(int id, String namaBaru) {
+        if (id <= 0 || namaBaru == null || namaBaru.trim().isEmpty()) {
+            return false;
+        }
+        String sql = "UPDATE kategori SET nama_kategori = ? WHERE id = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, namaBaru.trim());
+            ps.setInt(2, id);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Gagal memperbarui kategori: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Menghitung jumlah catatan sisa makanan yang menggunakan kategori tertentu.
+     */
+    public int hitungCatatanPerKategori(int kategoriId) {
+        String sql = "SELECT COUNT(*) FROM catatan_sisa WHERE kategori_id = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, kategoriId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Gagal menghitung catatan per kategori: " + e.getMessage());
+        }
+        return 0;
+    }
+
+    /**
+     * Menghapus kategori makanan berdasarkan ID jika belum digunakan oleh catatan sisa.
+     */
+    public boolean hapusKategori(int id) {
+        if (id <= 0 || hitungCatatanPerKategori(id) > 0) {
+            return false;
+        }
+        String sql = "DELETE FROM kategori WHERE id = ?";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("Gagal menghapus kategori: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Menghapus seluruh data catatan sisa makanan dari database (Fitur Reset Admin).
+     */
+    public boolean hapusSemuaCatatan() {
+        String sql = "DELETE FROM catatan_sisa";
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            System.err.println("Gagal menghapus semua catatan: " + e.getMessage());
+            return false;
+        }
+    }
 }

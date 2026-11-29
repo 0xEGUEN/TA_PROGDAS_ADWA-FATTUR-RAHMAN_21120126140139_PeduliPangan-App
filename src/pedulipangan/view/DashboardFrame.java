@@ -80,6 +80,9 @@ public class DashboardFrame extends JFrame {
     private DataMakananFrame panelDataMakanan;
     private AnalisisFrame panelAnalisis;
     private LaporanFrame panelLaporan;
+    private adminpanel panelAdmin;
+    private JLabel lblSidebarNamaUser;
+    private JLabel lblSidebarRoleUser;
 
     public DashboardFrame(Pengguna pengguna) {
         this.penggunaAktif = pengguna != null
@@ -132,12 +135,14 @@ public class DashboardFrame extends JFrame {
         panelDataMakanan = new DataMakananFrame(makananService, searchingService, analisisService, refreshCallback);
         panelAnalisis = new AnalisisFrame(makananService, analisisService, sortingService);
         panelLaporan = new LaporanFrame(makananService, laporanService);
+        panelAdmin = new adminpanel(penggunaAktif, authService, makananService, refreshCallback);
 
         contentContainer.add(panelDashboard, "DASHBOARD");
         contentContainer.add(panelInput, "INPUT");
         contentContainer.add(panelDataMakanan, "DATA");
         contentContainer.add(panelAnalisis, "ANALISIS");
         contentContainer.add(panelLaporan, "LAPORAN");
+        contentContainer.add(panelAdmin, "ADMIN");
 
         mainArea.add(contentContainer, BorderLayout.CENTER);
         rootPanel.add(mainArea, BorderLayout.CENTER);
@@ -227,7 +232,8 @@ public class DashboardFrame extends JFrame {
             {"02", "Input Sisa Makanan", "INPUT", "Pencatatan Cepat Sisa Makanan Harian", "Formulir input harian untuk petugas operasional kantin"},
             {"03", "Manajemen Data", "DATA", "Manajemen Data, Pencarian & Penyaringan", "Kelola catatan sisa makanan (CRUD, Filter, dan Binary Search)"},
             {"04", "Analisis Pemborosan", "ANALISIS", "Analisis Statistik, Pengurutan & Matriks 2D", "Evaluasi peringkat makanan, persentase penyebab, dan tren 7 hari"},
-            {"05", "Laporan Evaluasi", "LAPORAN", "Laporan Berkala (Harian, Mingguan, Bulanan)", "Cetak laporan resmi atau ekspor data ke format CSV & TXT"}
+            {"05", "Laporan Evaluasi", "LAPORAN", "Laporan Berkala (Harian, Mingguan, Bulanan)", "Cetak laporan resmi atau ekspor data ke format CSV & TXT"},
+            {"06", "Panel Admin", "ADMIN", "Panel Administrasi & Pengaturan Akun", "Kelola akun pengguna, atur password login, kategori makanan & pemeliharaan sistem"}
         };
 
         daftarTombolMenu = new SidebarMenuButton[definisiMenu.length];
@@ -270,16 +276,16 @@ public class DashboardFrame extends JFrame {
         userBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, 64));
         userBox.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
 
-        JLabel lblNamaUser = new JLabel(penggunaAktif.getNama());
-        lblNamaUser.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        lblNamaUser.setForeground(Color.WHITE);
+        lblSidebarNamaUser = new JLabel(penggunaAktif.getNama());
+        lblSidebarNamaUser.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblSidebarNamaUser.setForeground(Color.WHITE);
 
-        JLabel lblRoleUser = new JLabel("\u25CF Peran Aktif: " + penggunaAktif.getRole());
-        lblRoleUser.setFont(new Font("Segoe UI", Font.BOLD, 11));
-        lblRoleUser.setForeground(new Color(165, 214, 167));
+        lblSidebarRoleUser = new JLabel("\u25CF Peran Aktif: " + penggunaAktif.getRole());
+        lblSidebarRoleUser.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        lblSidebarRoleUser.setForeground(new Color(165, 214, 167));
 
-        userBox.add(lblNamaUser, BorderLayout.NORTH);
-        userBox.add(lblRoleUser, BorderLayout.SOUTH);
+        userBox.add(lblSidebarNamaUser, BorderLayout.NORTH);
+        userBox.add(lblSidebarRoleUser, BorderLayout.SOUTH);
         sidebar.add(userBox);
         sidebar.add(Box.createRigidArea(new Dimension(0, 12)));
 
@@ -585,7 +591,14 @@ public class DashboardFrame extends JFrame {
         lblRekomendasiHarian.setText("Rekomendasi Keputusan: " + rekomendasi);
 
         // Segarkan sub-panel jika sudah diinisialisasi
+        if (lblSidebarNamaUser != null) {
+            lblSidebarNamaUser.setText(penggunaAktif.getNama());
+        }
+        if (lblSidebarRoleUser != null) {
+            lblSidebarRoleUser.setText("\u25CF Peran Aktif: " + penggunaAktif.getRole());
+        }
         if (panelInput != null) {
+            panelInput.muatKategori();
             panelInput.segarkanTabelTerbaru();
         }
         if (panelDataMakanan != null) {
@@ -596,6 +609,9 @@ public class DashboardFrame extends JFrame {
         }
         if (panelLaporan != null) {
             panelLaporan.muatDanBuatLaporan();
+        }
+        if (panelAdmin != null) {
+            panelAdmin.muatDataAdmin();
         }
     }
 

@@ -297,6 +297,42 @@ public class PengujianSistem {
                 csvOk && txtOk && csvOut.exists() && txtOut.exists(),
                 "CSV (" + csvOut.length() + " B) & TXT (" + txtOut.length() + " B) berhasil diekspor");
 
+        // -------------------------------------------------------------------------
+        // 8. UJI PANEL ADMIN: MANAJEMEN AKUN, PASSWORD LOGIN & MASTER KATEGORI
+        // -------------------------------------------------------------------------
+        System.out.println("\n--- 8. Pengujian Fitur Admin (Akun, Password Login & Kategori) ---");
+        boolean tambahUserOk = authService.tambahPengguna("petugas2", "rahasia123", "Andi Wijaya", "PETUGAS");
+        Pengguna loginUserBaru = authService.login("petugas2", "rahasia123");
+        verifikasi("8.1 Tambah Akun Baru & Login",
+                tambahUserOk && loginUserBaru != null && "Andi Wijaya".equals(loginUserBaru.getNama()),
+                "Akun baru 'petugas2' berhasil dibuat dan login");
+
+        boolean gantiPassSendiriOk = authService.gantiPasswordDenganVerifikasi(
+                loginUserBaru.getId(), "rahasia123", "passbaru456"
+        );
+        Pengguna loginPassLamaGagal = authService.login("petugas2", "rahasia123");
+        Pengguna loginPassBaruSukses = authService.login("petugas2", "passbaru456");
+        verifikasi("8.2 Ganti Password Login dengan Verifikasi",
+                gantiPassSendiriOk && loginPassLamaGagal == null && loginPassBaruSukses != null,
+                "Password lama ditolak & password baru ('passbaru456') diterima");
+
+        boolean resetPassAdminOk = authService.ubahPasswordPengguna(loginUserBaru.getId(), "reset789");
+        Pengguna loginResetSukses = authService.login("petugas2", "reset789");
+        verifikasi("8.3 Reset Password Login oleh Admin",
+                resetPassAdminOk && loginResetSukses != null,
+                "Password berhasil di-reset menjadi 'reset789'");
+
+        authService.login("admin", "admin123");
+        boolean hapusUserBaruOk = authService.hapusPengguna(loginUserBaru.getId());
+        verifikasi("8.4 Hapus Akun Pengguna oleh Admin",
+                hapusUserBaruOk && authService.ambilSemuaPengguna().size() == 2,
+                "Akun 'petugas2' berhasil dihapus");
+
+        boolean tambahKatOk = makananService.tambahKategori("Minuman");
+        verifikasi("8.5 Tambah Master Kategori Makanan",
+                tambahKatOk && makananService.ambilSemuaKategori().size() == 6,
+                "Kategori 'Minuman' berhasil ditambahkan");
+
         // Bersihkan file sementara pengujian dan kembalikan koneksi ke pedulipangan.db
         csvOut.delete();
         txtOut.delete();

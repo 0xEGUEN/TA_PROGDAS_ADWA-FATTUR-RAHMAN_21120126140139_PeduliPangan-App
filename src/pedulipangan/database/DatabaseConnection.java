@@ -222,6 +222,22 @@ public class DatabaseConnection {
     }
 
     /**
+     * Mengisi ulang data catatan sisa makanan contoh (22 catatan selama 7 hari terakhir)
+     * untuk keperluan demonstrasi atau reset data dari Panel Admin.
+     */
+    public static boolean isiUlangCatatanContoh() {
+        try (Connection conn = getConnection();
+             Statement stmt = conn.createStatement()) {
+            stmt.executeUpdate("DELETE FROM catatan_sisa");
+            seedCatatanContoh(conn);
+            return true;
+        } catch (SQLException e) {
+            System.err.println("Gagal mengisi ulang catatan contoh: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /**
      * Menghasilkan hash SHA-256 dari password teks biasa.
      */
     public static String hashPassword(String password) {

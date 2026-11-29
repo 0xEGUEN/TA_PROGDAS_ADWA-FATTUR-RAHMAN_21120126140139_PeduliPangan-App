@@ -82,11 +82,8 @@ public class DataMakananFrame extends JPanel {
 
         row1.add(new JLabel("Kategori:"));
         cmbFilterKategori = new JComboBox<>();
-        cmbFilterKategori.addItem("Semua");
-        for (int i = 0; i < DatabaseConnection.KATEGORI_DEFAULT.length; i++) {
-            cmbFilterKategori.addItem(DatabaseConnection.KATEGORI_DEFAULT[i]);
-        }
         UIStyle.styleComboBox(cmbFilterKategori);
+        segarkanPilihanKategori();
         row1.add(cmbFilterKategori);
 
         row1.add(new JLabel("Penyebab:"));
@@ -231,9 +228,26 @@ public class DataMakananFrame extends JPanel {
     }
 
     /**
+     * Memperbarui daftar kategori pada dropdown filter dari database SQLite.
+     */
+    public final void segarkanPilihanKategori() {
+        Object terpilihSebelumnya = cmbFilterKategori.getSelectedItem();
+        cmbFilterKategori.removeAllItems();
+        cmbFilterKategori.addItem("Semua");
+        ArrayList<Kategori> daftarKat = makananService.ambilSemuaKategori();
+        for (int i = 0; i < daftarKat.size(); i++) {
+            cmbFilterKategori.addItem(daftarKat.get(i).getNamaKategori());
+        }
+        if (terpilihSebelumnya != null) {
+            cmbFilterKategori.setSelectedItem(terpilihSebelumnya);
+        }
+    }
+
+    /**
      * Memuat seluruh data dari SQLite dan menampilkannya ke dalam tabel.
      */
     public final void muatDanTampilkanData() {
+        segarkanPilihanKategori();
         ArrayList<CatatanSisa> semua = makananService.ambilSemuaCatatan();
         perbaruiIsiTabel(semua);
     }
