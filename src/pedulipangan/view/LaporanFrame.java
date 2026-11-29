@@ -29,6 +29,7 @@ import pedulipangan.service.MakananService;
  * Halaman Pembuatan, Pencetakan, dan Ekspor Laporan Evaluasi Pemborosan Makanan
  * (Laporan Harian, Mingguan, dan Bulanan).
  */
+@SuppressWarnings("serial")
 public class LaporanFrame extends JPanel {
 
     private final MakananService makananService;

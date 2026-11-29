@@ -1,7 +1,5 @@
 package pedulipangan.view;
 
-import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
@@ -24,6 +22,7 @@ import pedulipangan.service.AuthService;
 /**
  * Jendela Login utama aplikasi PeduliPangan untuk Petugas dan Pengelola Kantin.
  */
+@SuppressWarnings("serial")
 public class LoginFrame extends JFrame {
 
     private final AuthService authService;

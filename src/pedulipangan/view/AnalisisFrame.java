@@ -28,6 +28,7 @@ import pedulipangan.service.SortingService;
  * Menampilkan pengurutan (Sorting), persentase per kategori & penyebab,
  * perbandingan matriks Array 2 Dimensi (Kategori x 7 Hari Terakhir), dan rekomendasi evaluasi.
  */
+@SuppressWarnings("serial")
 public class AnalisisFrame extends JPanel {
 
     private final MakananService makananService;

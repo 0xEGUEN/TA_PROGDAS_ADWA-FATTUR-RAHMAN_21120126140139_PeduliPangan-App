@@ -30,6 +30,7 @@ import pedulipangan.service.MakananService;
  * Halaman Pencatatan Sisa Makanan Harian (InputFrame).
  * Dirancang sederhana dan cepat agar tidak mengganggu pekerjaan petugas kantin.
  */
+@SuppressWarnings("serial")
 public class InputFrame extends JPanel {
 
     private final MakananService makananService;

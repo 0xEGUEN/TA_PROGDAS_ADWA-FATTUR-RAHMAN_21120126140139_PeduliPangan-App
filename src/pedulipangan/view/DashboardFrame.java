@@ -36,6 +36,7 @@ import pedulipangan.service.SortingService;
  * Memuat Sidebar navigasi di sebelah kiri, Header informasi pengguna di atas,
  * serta halaman Dashboard, Input Sisa Makanan, Data Makanan, Analisis, dan Laporan.
  */
+@SuppressWarnings("serial")
 public class DashboardFrame extends JFrame {
 
     private final Pengguna penggunaAktif;

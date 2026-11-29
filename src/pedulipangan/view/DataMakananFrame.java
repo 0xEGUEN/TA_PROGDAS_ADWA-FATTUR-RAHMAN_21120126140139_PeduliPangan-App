@@ -30,6 +30,7 @@ import pedulipangan.service.SearchingService;
  * Menyediakan fitur Tampil Tabel, Tambah, Edit, Hapus, Pencarian (Searching),
  * dan Filter kombinasi berdasarkan Nama, Kategori, Penyebab, serta Rentang Tanggal.
  */
+@SuppressWarnings("serial")
 public class DataMakananFrame extends JPanel {
 
     private final MakananService makananService;

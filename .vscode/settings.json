@@ -1,0 +1,13 @@
+{
+    "java.project.sourcePaths": [
+        "src"
+    ],
+    "java.project.outputPath": "build",
+    "java.project.referencedLibraries": [
+        "lib/**/*.jar"
+    ],
+    "git.openRepositoryInParentFolders": "never",
+    "markdownlint.config": {
+        "default": false
+    }
+}

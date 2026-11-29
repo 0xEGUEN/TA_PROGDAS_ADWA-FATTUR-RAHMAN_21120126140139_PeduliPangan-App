@@ -26,6 +26,7 @@ import javax.swing.table.JTableHeader;
  * Kumpulan konstanta warna, tipografi, komponen pembantu, dan panel grafik visual
  * untuk menjaga konsistensi desain modern-minimalis bertema hijau-putih.
  */
+@SuppressWarnings("serial")
 public class UIStyle {
 
     // Palet Warna Utama (Hijau, Putih, dan Netral)
