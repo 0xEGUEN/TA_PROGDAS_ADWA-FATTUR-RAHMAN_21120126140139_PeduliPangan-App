@@ -5,6 +5,8 @@ import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -101,12 +103,12 @@ public class DataMakananFrame extends JPanel {
         UIStyle.styleComboBox(cmbFilterPenyebab);
         row1.add(cmbFilterPenyebab);
 
-        // [MODUL 7 - Filter & Pengurutan Berat Sisa dari Terkecil ke Terbesar]
-        row1.add(new JLabel("Urutan Berat:"));
+        // [MODUL 7 - Filter & Pengurutan Berat Sisa (Terbesar ke Terkecil / Terkecil ke Terbesar)]
+        row1.add(new JLabel("Urut Berat:"));
         cmbUrutanBerat = new JComboBox<>(new String[]{
-            "Default (Urut ID)",
-            "Berat: Terkecil ke Terbesar",
-            "Berat: Terbesar ke Terkecil"
+            "Berat: Besar ke Kecil",
+            "Berat: Kecil ke Besar",
+            "Default (Urut ID)"
         });
         UIStyle.styleComboBox(cmbUrutanBerat);
         cmbUrutanBerat.addActionListener(new ActionListener() {
@@ -190,11 +192,59 @@ public class DataMakananFrame extends JPanel {
         filterCard.add(row2);
         add(filterCard, BorderLayout.NORTH);
 
-        // 2. Panel Tabel Data Utama
-        JPanel tableCard = UIStyle.createCardPanel(16, 18, 16, 18);
+        // 2. Panel Tabel Data Utama dilengkapi Tombol Sort Cepat Berat Sisa di Atas Tabel
+        JPanel tableCard = UIStyle.createCardPanel(14, 18, 16, 18);
         tableCard.setLayout(new BorderLayout(10, 10));
 
-        String[] kolom = {"ID", "Tanggal Pencatatan", "Nama Makanan", "Kategori", "Berat Sisa (Gram)", "Penyebab Sisa"};
+        JPanel tableHeaderBar = new JPanel(new BorderLayout());
+        tableHeaderBar.setOpaque(false);
+
+        JLabel lblTableTitle = new JLabel("Daftar Catatan Sisa Makanan (Klik tombol atau header kolom Berat Sisa untuk Sort)");
+        lblTableTitle.setFont(UIStyle.FONT_SMALL_BOLD);
+        lblTableTitle.setForeground(UIStyle.TEXT_MUTED);
+        tableHeaderBar.add(lblTableTitle, BorderLayout.WEST);
+
+        JPanel quickSortPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        quickSortPanel.setOpaque(false);
+
+        JButton btnSortBesarKecil = UIStyle.createPrimaryButton("Sort Berat: Besar \u2193 Kecil");
+        JButton btnSortKecilBesar = UIStyle.createSecondaryButton("Sort Berat: Kecil \u2191 Besar");
+        JButton btnSortId = UIStyle.createSecondaryButton("Urut ID");
+        btnSortBesarKecil.setFont(UIStyle.FONT_SMALL_BOLD);
+        btnSortKecilBesar.setFont(UIStyle.FONT_SMALL_BOLD);
+        btnSortId.setFont(UIStyle.FONT_SMALL_BOLD);
+
+        btnSortBesarKecil.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                cmbUrutanBerat.setSelectedIndex(0);
+                jalankanPencarianDanFilter();
+            }
+        });
+
+        btnSortKecilBesar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                cmbUrutanBerat.setSelectedIndex(1);
+                jalankanPencarianDanFilter();
+            }
+        });
+
+        btnSortId.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                cmbUrutanBerat.setSelectedIndex(2);
+                jalankanPencarianDanFilter();
+            }
+        });
+
+        quickSortPanel.add(btnSortBesarKecil);
+        quickSortPanel.add(btnSortKecilBesar);
+        quickSortPanel.add(btnSortId);
+        tableHeaderBar.add(quickSortPanel, BorderLayout.EAST);
+        tableCard.add(tableHeaderBar, BorderLayout.NORTH);
+
+        String[] kolom = {"ID", "Tanggal Pencatatan", "Nama Makanan", "Kategori", "Berat Sisa (Gram) \u21C5", "Penyebab Sisa"};
         tableModel = new DefaultTableModel(kolom, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -204,6 +254,24 @@ public class DataMakananFrame extends JPanel {
 
         tblCatatan = new JTable(tableModel);
         UIStyle.styleTable(tblCatatan);
+
+        // Klik pada Header Kolom "Berat Sisa (Gram)" atau "ID" untuk langsung Sort
+        tblCatatan.getTableHeader().addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                int col = tblCatatan.columnAtPoint(e.getPoint());
+                if (col == 4) {
+                    // Toggle antara Besar -> Kecil (index 0) dan Kecil -> Besar (index 1)
+                    int nextIdx = (cmbUrutanBerat.getSelectedIndex() == 0) ? 1 : 0;
+                    cmbUrutanBerat.setSelectedIndex(nextIdx);
+                    jalankanPencarianDanFilter();
+                } else if (col == 0) {
+                    cmbUrutanBerat.setSelectedIndex(2);
+                    jalankanPencarianDanFilter();
+                }
+            }
+        });
+
         JScrollPane scrollPane = new JScrollPane(tblCatatan);
         scrollPane.setBorder(BorderFactory.createLineBorder(UIStyle.BORDER_LIGHT));
         tableCard.add(scrollPane, BorderLayout.CENTER);
@@ -279,12 +347,12 @@ public class DataMakananFrame extends JPanel {
     }
 
     /**
-     * Memuat seluruh data dari SQLite dan menampilkannya ke dalam tabel.
+     * Memuat seluruh data dari SQLite dan menampilkannya ke dalam tabel
+     * sesuai pilihan filter dan urutan berat sisa yang aktif.
      */
     public final void muatDanTampilkanData() {
         segarkanPilihanKategori();
-        ArrayList<CatatanSisa> semua = makananService.ambilSemuaCatatan();
-        perbaruiIsiTabel(semua);
+        jalankanPencarianDanFilter();
     }
 
     /**
@@ -293,6 +361,9 @@ public class DataMakananFrame extends JPanel {
      * (dari paling kecil sampai besar atau sebaliknya) berdasarkan filter input pengguna.
      */
     private void jalankanPencarianDanFilter() {
+        if (tableModel == null) {
+            return;
+        }
         String keyword = txtCariNama.getText() != null ? txtCariNama.getText().trim() : "";
         String kategori = (String) cmbFilterKategori.getSelectedItem();
         String penyebab = (String) cmbFilterPenyebab.getSelectedItem();
@@ -346,11 +417,13 @@ public class DataMakananFrame extends JPanel {
         );
 
         int modeUrutan = cmbUrutanBerat != null ? cmbUrutanBerat.getSelectedIndex() : 0;
-        // Jika pengguna mengisi rentang berat atau memilih "Berat: Terkecil ke Terbesar", urutkan Ascending (kecil -> besar)
-        if (modeUrutan == 1 || (modeUrutan == 0 && (beratMin != null || beratMaks != null))) {
-            hasil = sortingService.urutkanCatatanBerdasarkanBerat(hasil, false);
-        } else if (modeUrutan == 2) {
+        // Index 0 = Berat: Besar ke Kecil (Descending)
+        // Index 1 = Berat: Kecil ke Besar (Ascending)
+        // Index 2 = Default (Urut ID)
+        if (modeUrutan == 0) {
             hasil = sortingService.urutkanCatatanBerdasarkanBerat(hasil, true);
+        } else if (modeUrutan == 1) {
+            hasil = sortingService.urutkanCatatanBerdasarkanBerat(hasil, false);
         }
 
         perbaruiIsiTabel(hasil);

@@ -8,6 +8,8 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -25,6 +27,7 @@ import pedulipangan.database.DatabaseConnection;
 import pedulipangan.model.CatatanSisa;
 import pedulipangan.model.Kategori;
 import pedulipangan.service.MakananService;
+import pedulipangan.service.SortingService;
 
 /**
  * Halaman Pencatatan Sisa Makanan Harian (InputFrame).
@@ -34,7 +37,10 @@ import pedulipangan.service.MakananService;
 public class InputFrame extends JPanel {
 
     private final MakananService makananService;
+    private final SortingService sortingService;
     private final Runnable onDataChangedCallback;
+    // 0 = Berat Besar -> Kecil, 1 = Berat Kecil -> Besar, 2 = Urut ID
+    private int modeSortRiwayat = 0;
 
     private JTextField txtNamaMakanan;
     private JComboBox<Kategori> cmbKategori;
@@ -46,6 +52,7 @@ public class InputFrame extends JPanel {
 
     public InputFrame(MakananService makananService, Runnable onDataChangedCallback) {
         this.makananService = makananService;
+        this.sortingService = new SortingService();
         this.onDataChangedCallback = onDataChangedCallback;
         initComponents();
         muatKategori();
@@ -107,7 +114,7 @@ public class InputFrame extends JPanel {
         JLabel lblBerat = new JLabel("Berat Sisa (Gram) *");
         lblBerat.setFont(UIStyle.FONT_BOLD);
         gridPanel.add(lblBerat, gbc);
-
+        
         gbc.gridx = 1;
         gbc.weightx = 0.5;
         txtBeratSisa = new JTextField();
@@ -227,15 +234,52 @@ public class InputFrame extends JPanel {
         lblHistoryTitle.setFont(UIStyle.FONT_SUBTITLE);
         lblHistoryTitle.setForeground(UIStyle.TEXT_DARK);
 
+        JPanel rightHeaderHistory = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        rightHeaderHistory.setOpaque(false);
+
+        JButton btnUrutBesarKecil = UIStyle.createSecondaryButton("Berat: Besar \u2193 Kecil");
+        JButton btnUrutKecilBesar = UIStyle.createSecondaryButton("Berat: Kecil \u2191 Besar");
+        JButton btnUrutId = UIStyle.createSecondaryButton("Urut ID");
+        btnUrutBesarKecil.setFont(UIStyle.FONT_SMALL_BOLD);
+        btnUrutKecilBesar.setFont(UIStyle.FONT_SMALL_BOLD);
+        btnUrutId.setFont(UIStyle.FONT_SMALL_BOLD);
+
+        btnUrutBesarKecil.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                modeSortRiwayat = 0;
+                segarkanTabelTerbaru();
+            }
+        });
+        btnUrutKecilBesar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                modeSortRiwayat = 1;
+                segarkanTabelTerbaru();
+            }
+        });
+        btnUrutId.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                modeSortRiwayat = 2;
+                segarkanTabelTerbaru();
+            }
+        });
+
         lblTotalHariIni = new JLabel("Total Sisa Hari Ini: 0,0 gram");
         lblTotalHariIni.setFont(UIStyle.FONT_BOLD);
         lblTotalHariIni.setForeground(UIStyle.PRIMARY_GREEN);
 
+        rightHeaderHistory.add(btnUrutBesarKecil);
+        rightHeaderHistory.add(btnUrutKecilBesar);
+        rightHeaderHistory.add(btnUrutId);
+        rightHeaderHistory.add(lblTotalHariIni);
+
         headerHistory.add(lblHistoryTitle, BorderLayout.WEST);
-        headerHistory.add(lblTotalHariIni, BorderLayout.EAST);
+        headerHistory.add(rightHeaderHistory, BorderLayout.EAST);
         historyCard.add(headerHistory, BorderLayout.NORTH);
 
-        String[] kolom = {"ID", "Tanggal", "Nama Makanan", "Kategori", "Berat Sisa (g)", "Penyebab Sisa"};
+        String[] kolom = {"ID", "Tanggal", "Nama Makanan", "Kategori", "Berat Sisa (g) \u21C5", "Penyebab Sisa"};
         tableModelTerbaru = new DefaultTableModel(kolom, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -243,8 +287,21 @@ public class InputFrame extends JPanel {
             }
         };
 
-        JTable tblTerbaru = new JTable(tableModelTerbaru);
+        final JTable tblTerbaru = new JTable(tableModelTerbaru);
         UIStyle.styleTable(tblTerbaru);
+        tblTerbaru.getTableHeader().addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                int col = tblTerbaru.columnAtPoint(e.getPoint());
+                if (col == 4) {
+                    modeSortRiwayat = (modeSortRiwayat == 0) ? 1 : 0;
+                    segarkanTabelTerbaru();
+                } else if (col == 0) {
+                    modeSortRiwayat = 2;
+                    segarkanTabelTerbaru();
+                }
+            }
+        });
         JScrollPane scrollPane = new JScrollPane(tblTerbaru);
         scrollPane.setBorder(BorderFactory.createLineBorder(UIStyle.BORDER_LIGHT));
         historyCard.add(scrollPane, BorderLayout.CENTER);
@@ -360,6 +417,16 @@ public class InputFrame extends JPanel {
             if (hariIni.equals(c.getTanggalPencatatan())) {
                 totalHariIni += c.getBeratSisa();
             }
+        }
+
+        if (modeSortRiwayat == 0) {
+            semua = sortingService.urutkanCatatanBerdasarkanBerat(semua, true);
+        } else if (modeSortRiwayat == 1) {
+            semua = sortingService.urutkanCatatanBerdasarkanBerat(semua, false);
+        }
+
+        for (int i = 0; i < semua.size(); i++) {
+            CatatanSisa c = semua.get(i);
             tableModelTerbaru.addRow(new Object[]{
                 c.getId(),
                 c.getTanggalPencatatan().toString(),
