@@ -94,15 +94,23 @@ public class AnalisisFrame extends JPanel {
         topBar.add(sortPanel, BorderLayout.WEST);
         add(topBar, BorderLayout.NORTH);
 
-        // 2. Panel Tengah: Kombinasi Tabel Peringkat, Grafik Visual, dan Matriks 2D
+        // 2. Panel Tengah: Baris Atas = 2 Grafik Berdampingan, Baris Bawah = Tabel Peringkat & Matriks 2D
         JPanel centerContainer = new JPanel(new GridLayout(2, 1, 14, 14));
         centerContainer.setBackground(UIStyle.ColorBG_NEUTRAL);
 
-        // Bagian Atas Tengah: Tabel Peringkat & Grafik Persentase
-        JPanel upperSplit = new JPanel(new GridLayout(1, 2, 14, 0));
-        upperSplit.setBackground(UIStyle.ColorBG_NEUTRAL);
+        // Baris Atas: Grafik Kategori (Kiri) & Grafik Penyebab (Kanan) berdampingan agar tinggi penuh
+        JPanel chartsRow = new JPanel(new GridLayout(1, 2, 14, 0));
+        chartsRow.setBackground(UIStyle.ColorBG_NEUTRAL);
+        grafikKategori = new UIStyle.GrafikBarPanel("Persentase Pemborosan per Kategori", UIStyle.PRIMARY_GREEN);
+        grafikPenyebab = new UIStyle.GrafikBarPanel("Persentase Penyebab Pemborosan", UIStyle.INFO_TEAL);
+        chartsRow.add(grafikKategori);
+        chartsRow.add(grafikPenyebab);
+        centerContainer.add(chartsRow);
 
-        // Kartu Tabel Peringkat
+        // Baris Bawah: Tabel Peringkat Evaluasi (Kiri) & Tabel Matriks 7 Hari (Kanan)
+        JPanel tablesRow = new JPanel(new GridLayout(1, 2, 14, 0));
+        tablesRow.setBackground(UIStyle.ColorBG_NEUTRAL);
+
         JPanel rankCard = UIStyle.createCardPanel(14, 16, 14, 16);
         rankCard.setLayout(new BorderLayout(8, 8));
         JLabel lblRankTitle = new JLabel("Tabel Peringkat Evaluasi Pemborosan");
@@ -120,23 +128,11 @@ public class AnalisisFrame extends JPanel {
         JTable tblRank = new JTable(modelPeringkat);
         UIStyle.styleTable(tblRank);
         rankCard.add(new JScrollPane(tblRank), BorderLayout.CENTER);
-        upperSplit.add(rankCard);
+        tablesRow.add(rankCard);
 
-        // Kartu Grafik Kategori & Penyebab berdampingan vertikal
-        JPanel chartContainer = new JPanel(new GridLayout(2, 1, 0, 10));
-        chartContainer.setBackground(UIStyle.ColorBG_NEUTRAL);
-        grafikKategori = new UIStyle.GrafikBarPanel("Persentase Pemborosan per Kategori", UIStyle.PRIMARY_GREEN);
-        grafikPenyebab = new UIStyle.GrafikBarPanel("Persentase Penyebab Pemborosan", UIStyle.INFO_TEAL);
-        chartContainer.add(grafikKategori);
-        chartContainer.add(grafikPenyebab);
-        upperSplit.add(chartContainer);
-
-        centerContainer.add(upperSplit);
-
-        // Bagian Bawah Tengah: Tabel Matriks Array 2D (Kategori x 7 Hari Terakhir)
         JPanel matrixCard = UIStyle.createCardPanel(14, 16, 14, 16);
         matrixCard.setLayout(new BorderLayout(8, 8));
-        JLabel lblMatrixTitle = new JLabel("Matriks Pemborosan per Kategori — 7 Hari Terakhir (gram)");
+        JLabel lblMatrixTitle = new JLabel("Matriks Kategori — 7 Hari Terakhir (gram)");
         lblMatrixTitle.setFont(UIStyle.FONT_SUBTITLE);
         lblMatrixTitle.setForeground(UIStyle.TEXT_DARK);
         matrixCard.add(lblMatrixTitle, BorderLayout.NORTH);
@@ -150,8 +146,9 @@ public class AnalisisFrame extends JPanel {
         JTable tblMatrix = new JTable(modelMatriks2D);
         UIStyle.styleTable(tblMatrix);
         matrixCard.add(new JScrollPane(tblMatrix), BorderLayout.CENTER);
+        tablesRow.add(matrixCard);
 
-        centerContainer.add(matrixCard);
+        centerContainer.add(tablesRow);
         add(centerContainer, BorderLayout.CENTER);
 
         // 3. Panel Bawah: Kesimpulan Evaluasi & Rekomendasi Pengelola Kantin

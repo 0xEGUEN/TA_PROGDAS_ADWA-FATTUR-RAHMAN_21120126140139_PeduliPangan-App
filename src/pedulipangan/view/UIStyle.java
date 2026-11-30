@@ -15,6 +15,9 @@ import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseWheelEvent;
+import java.awt.event.MouseWheelListener;
+import java.awt.Shape;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import javax.swing.BorderFactory;
@@ -366,7 +369,8 @@ public class UIStyle {
     }
 
     /**
-     * Panel Grafik Batang Horizontal Minimalis dengan tipografi bersih dan bar proporsional.
+     * Panel Grafik Batang Horizontal Minimalis dengan dukungan scroll roda mouse (Mouse Wheel)
+     * otomatis apabila jumlah baris melebihi tinggi panel.
      */
     public static class GrafikBarPanel extends RoundedCardPanel {
 
@@ -374,18 +378,53 @@ public class UIStyle {
         private Map<String, Double> dataNilai = new LinkedHashMap<>();
         private double totalNilai = 0.0;
         private final Color warnaBar;
+        private int scrollOffsetY = 0;
+        private static final int MIN_ROW_HEIGHT = 24;
+        private static final int CHART_TOP_OFFSET = 46;
+        private static final int CHART_BOTTOM_PAD = 12;
 
         public GrafikBarPanel(String judulGrafik, Color warnaUtama) {
             super(10, CARD_WHITE, BORDER_LIGHT, null);
             this.judulGrafik = judulGrafik;
             this.warnaBar = warnaUtama;
-            setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
-            setPreferredSize(new Dimension(380, 230));
+            setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
+            setPreferredSize(new Dimension(380, 220));
+
+            addMouseWheelListener(new MouseWheelListener() {
+                @Override
+                public void mouseWheelMoved(MouseWheelEvent e) {
+                    int maxScroll = hitungMaxScroll();
+                    if (maxScroll <= 0) {
+                        scrollOffsetY = 0;
+                        return;
+                    }
+                    scrollOffsetY += e.getWheelRotation() * 24;
+                    if (scrollOffsetY < 0) {
+                        scrollOffsetY = 0;
+                    } else if (scrollOffsetY > maxScroll) {
+                        scrollOffsetY = maxScroll;
+                    }
+                    repaint();
+                }
+            });
+        }
+
+        private int hitungMaxScroll() {
+            if (dataNilai == null || dataNilai.isEmpty()) {
+                return 0;
+            }
+            int availableH = Math.max(40, getHeight() - CHART_TOP_OFFSET - CHART_BOTTOM_PAD);
+            int totalContentH = dataNilai.size() * MIN_ROW_HEIGHT;
+            return Math.max(0, totalContentH - availableH);
         }
 
         public void setData(Map<String, Double> dataBaru, double total) {
             this.dataNilai = (dataBaru != null) ? new LinkedHashMap<>(dataBaru) : new LinkedHashMap<String, Double>();
             this.totalNilai = total;
+            int maxScroll = hitungMaxScroll();
+            if (scrollOffsetY > maxScroll) {
+                scrollOffsetY = maxScroll;
+            }
             repaint();
         }
 
@@ -398,18 +437,17 @@ public class UIStyle {
             int width = getWidth();
             int height = getHeight();
             int padX = 18;
-            int y = 26;
+            int yHeader = 25;
 
-            // Judul Grafik Bersih tanpa ornamen berlebihan
+            // Judul Grafik
             g2.setFont(FONT_SUBTITLE);
             g2.setColor(TEXT_DARK);
-            g2.drawString(judulGrafik, padX, y);
-            y += 10;
+            g2.drawString(judulGrafik, padX, yHeader);
 
+            // Garis pemisah header
             g2.setColor(BORDER_LIGHT);
             g2.setStroke(new BasicStroke(1f));
-            g2.drawLine(padX, y, width - padX, y);
-            y += 18;
+            g2.drawLine(padX, 36, width - padX, 36);
 
             if (dataNilai == null || dataNilai.isEmpty() || totalNilai <= 0) {
                 g2.setFont(FONT_BODY);
@@ -426,50 +464,80 @@ public class UIStyle {
                 }
             }
 
-            int labelWidth = 144;
-            int valueTextWidth = 116;
-            int barMaxWidth = Math.max(50, width - (padX * 2) - labelWidth - valueTextWidth);
-            int availableH = Math.max(80, height - y - 10);
-            int rowHeight = Math.min(30, Math.max(20, availableH / Math.max(1, dataNilai.size())));
-            int barHeight = Math.max(8, Math.min(12, rowHeight - 14));
+            int availableH = Math.max(40, height - CHART_TOP_OFFSET - CHART_BOTTOM_PAD);
+            int count = Math.max(1, dataNilai.size());
+            int rowHeight = Math.min(30, Math.max(MIN_ROW_HEIGHT, availableH / count));
+            int totalContentH = count * rowHeight;
+            int maxScroll = Math.max(0, totalContentH - availableH);
+            if (scrollOffsetY > maxScroll) {
+                scrollOffsetY = maxScroll;
+            }
+
+            int barHeight = Math.max(8, Math.min(11, rowHeight - 13));
+            int labelWidth = 140;
+            int valueTextWidth = 118;
+            int rightMargin = (maxScroll > 0) ? (padX + 8) : padX;
+            int barMaxWidth = Math.max(48, width - padX - rightMargin - labelWidth - valueTextWidth);
+
+            // Batasi area gambar baris agar tidak melewati header atau batas bawah kartu saat di-scroll
+            Shape oldClip = g2.getClip();
+            g2.clipRect(1, CHART_TOP_OFFSET - 2, width - 2, availableH + 4);
 
             g2.setFont(FONT_SMALL);
             FontMetrics fm = g2.getFontMetrics();
+            int y = CHART_TOP_OFFSET - scrollOffsetY;
 
             for (Map.Entry<String, Double> entry : dataNilai.entrySet()) {
-                String label = entry.getKey();
-                if (label.length() > 21) {
-                    label = label.substring(0, 19) + "..";
+                if (y + rowHeight >= CHART_TOP_OFFSET - 4 && y <= CHART_TOP_OFFSET + availableH + 4) {
+                    String label = entry.getKey();
+                    if (label.length() > 21) {
+                        label = label.substring(0, 19) + "..";
+                    }
+                    double nilai = entry.getValue() != null ? entry.getValue() : 0.0;
+                    double persen = (totalNilai > 0) ? (nilai / totalNilai) * 100.0 : 0.0;
+
+                    int barY = y + (rowHeight - barHeight) / 2;
+                    int textY = y + (rowHeight + fm.getAscent() - fm.getDescent()) / 2 - 1;
+
+                    g2.setFont(FONT_SMALL);
+                    g2.setColor(TEXT_DARK);
+                    g2.drawString(label, padX, textY);
+
+                    int barX = padX + labelWidth;
+                    g2.setColor(new Color(241, 245, 249));
+                    g2.fillRoundRect(barX, barY, barMaxWidth, barHeight, 6, 6);
+
+                    int fillWidth = (int) Math.round((nilai / nilaiMaks) * barMaxWidth);
+                    if (nilai > 0 && fillWidth < 6) {
+                        fillWidth = 6;
+                    }
+                    if (fillWidth > 0) {
+                        g2.setColor(warnaBar);
+                        g2.fillRoundRect(barX, barY, fillWidth, barHeight, 6, 6);
+                    }
+
+                    String infoNilai = String.format("%,.0f g  (%.1f%%)", nilai, persen);
+                    g2.setFont(FONT_SMALL_BOLD);
+                    g2.setColor(nilai > 0 ? TEXT_DARK : TEXT_MUTED);
+                    g2.drawString(infoNilai, barX + barMaxWidth + 10, textY);
                 }
-                double nilai = entry.getValue() != null ? entry.getValue() : 0.0;
-                double persen = (totalNilai > 0) ? (nilai / totalNilai) * 100.0 : 0.0;
-
-                int barY = y + (rowHeight - barHeight) / 2;
-                int textY = y + (rowHeight + fm.getAscent() - fm.getDescent()) / 2 - 1;
-
-                g2.setFont(FONT_SMALL);
-                g2.setColor(TEXT_DARK);
-                g2.drawString(label, padX, textY);
-
-                int barX = padX + labelWidth;
-                g2.setColor(new Color(241, 245, 249));
-                g2.fillRoundRect(barX, barY, barMaxWidth, barHeight, 6, 6);
-
-                int fillWidth = (int) Math.round((nilai / nilaiMaks) * barMaxWidth);
-                if (nilai > 0 && fillWidth < 6) {
-                    fillWidth = 6;
-                }
-                if (fillWidth > 0) {
-                    g2.setColor(warnaBar);
-                    g2.fillRoundRect(barX, barY, fillWidth, barHeight, 6, 6);
-                }
-
-                String infoNilai = String.format("%,.0f g  (%.1f%%)", nilai, persen);
-                g2.setFont(FONT_SMALL_BOLD);
-                g2.setColor(nilai > 0 ? TEXT_DARK : TEXT_MUTED);
-                g2.drawString(infoNilai, barX + barMaxWidth + 12, textY);
-
                 y += rowHeight;
+            }
+
+            g2.setClip(oldClip);
+
+            // Indikator Scrollbar tipis di sisi kanan jika konten melebihi tinggi kartu
+            if (maxScroll > 0) {
+                int trackX = width - 8;
+                int trackY = CHART_TOP_OFFSET;
+                int trackH = availableH;
+                g2.setColor(new Color(241, 245, 249));
+                g2.fillRoundRect(trackX, trackY, 4, trackH, 4, 4);
+
+                int thumbH = Math.max(20, (int) ((double) availableH / totalContentH * trackH));
+                int thumbY = trackY + (int) ((double) scrollOffsetY / maxScroll * (trackH - thumbH));
+                g2.setColor(new Color(203, 213, 225));
+                g2.fillRoundRect(trackX, thumbY, 4, thumbH, 4, 4);
             }
 
             g2.dispose();
