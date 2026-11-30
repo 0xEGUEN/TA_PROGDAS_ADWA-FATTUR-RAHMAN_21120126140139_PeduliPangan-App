@@ -176,29 +176,30 @@ public class DatabaseConnection {
         LocalDate today = LocalDate.now();
         // Format: {nama_makanan, kategori_id_str, berat_sisa_str, penyebab, selisih_hari_str}
         // Kategori ID: 1=Nasi, 2=Lauk, 3=Sayuran, 4=Buah, 5=Lainnya
+        // Diurutkan kronologis dari 6 hari lalu (ID 1) hingga hari ini (ID 22)
         String[][] sampleRecords = {
-            {"Nasi Putih", "1", "850.0", "Porsi terlalu banyak", "0"},
-            {"Sayur Capcay Kuah", "3", "520.0", "Makanan kurang disukai", "0"},
-            {"Ayam Goreng Lengkuas", "2", "240.0", "Tidak sesuai selera", "0"},
-            {"Semangka Potong", "4", "150.0", "Kualitas makanan menurun", "0"},
-            {"Nasi Putih", "1", "780.0", "Porsi terlalu banyak", "1"},
-            {"Tumis Kangkung", "3", "490.0", "Kualitas makanan menurun", "1"},
-            {"Ikan Lele Goreng", "2", "310.0", "Tidak sesuai selera", "1"},
-            {"Kerupuk & Sambal", "5", "120.0", "Penyebab lainnya", "1"},
+            {"Bihun Goreng", "5", "340.0", "Tidak sesuai selera", "6"},
+            {"Nasi Putih", "1", "810.0", "Porsi terlalu banyak", "6"},
+            {"Pepaya Potong", "4", "260.0", "Makanan kurang disukai", "5"},
+            {"Nasi Uduk", "1", "580.0", "Porsi terlalu banyak", "5"},
+            {"Nasi Putih", "1", "720.0", "Porsi terlalu banyak", "4"},
+            {"Sayur Lodeh", "3", "540.0", "Kualitas makanan menurun", "4"},
+            {"Ayam Bakar Madu", "2", "195.0", "Penyebab lainnya", "4"},
+            {"Nasi Putih", "1", "910.0", "Porsi terlalu banyak", "3"},
+            {"Sayur Asem", "3", "610.0", "Makanan kurang disukai", "3"},
+            {"Telur Balado", "2", "230.0", "Tidak sesuai selera", "3"},
             {"Nasi Goreng Kantin", "1", "640.0", "Porsi terlalu banyak", "2"},
             {"Sayur Sop Ayam", "3", "560.0", "Makanan kurang disukai", "2"},
             {"Tempe Bacem", "2", "280.0", "Tidak sesuai selera", "2"},
             {"Melon Potong", "4", "190.0", "Tidak diketahui", "2"},
-            {"Nasi Putih", "1", "910.0", "Porsi terlalu banyak", "3"},
-            {"Sayur Asem", "3", "610.0", "Makanan kurang disukai", "3"},
-            {"Telur Balado", "2", "230.0", "Tidak sesuai selera", "3"},
-            {"Nasi Putih", "1", "720.0", "Porsi terlalu banyak", "4"},
-            {"Sayur Lodeh", "3", "540.0", "Kualitas makanan menurun", "4"},
-            {"Ayam Bakar Madu", "2", "195.0", "Penyebab lainnya", "4"},
-            {"Pepaya Potong", "4", "260.0", "Makanan kurang disukai", "5"},
-            {"Nasi Uduk", "1", "580.0", "Porsi terlalu banyak", "5"},
-            {"Bihun Goreng", "5", "340.0", "Tidak sesuai selera", "6"},
-            {"Nasi Putih", "1", "810.0", "Porsi terlalu banyak", "6"}
+            {"Nasi Putih", "1", "780.0", "Porsi terlalu banyak", "1"},
+            {"Tumis Kangkung", "3", "490.0", "Kualitas makanan menurun", "1"},
+            {"Ikan Lele Goreng", "2", "310.0", "Tidak sesuai selera", "1"},
+            {"Kerupuk & Sambal", "5", "120.0", "Penyebab lainnya", "1"},
+            {"Nasi Putih", "1", "850.0", "Porsi terlalu banyak", "0"},
+            {"Sayur Capcay Kuah", "3", "520.0", "Makanan kurang disukai", "0"},
+            {"Ayam Goreng Lengkuas", "2", "240.0", "Tidak sesuai selera", "0"},
+            {"Semangka Potong", "4", "150.0", "Kualitas makanan menurun", "0"}
         };
 
         String insertSql = "INSERT INTO catatan_sisa "
@@ -229,6 +230,7 @@ public class DatabaseConnection {
         try (Connection conn = getConnection();
              Statement stmt = conn.createStatement()) {
             stmt.executeUpdate("DELETE FROM catatan_sisa");
+            stmt.executeUpdate("DELETE FROM sqlite_sequence WHERE name='catatan_sisa'");
             seedCatatanContoh(conn);
             return true;
         } catch (SQLException e) {

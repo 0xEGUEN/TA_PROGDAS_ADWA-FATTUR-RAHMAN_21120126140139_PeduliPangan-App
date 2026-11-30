@@ -208,7 +208,7 @@ public class MakananService {
                 + "c.berat_sisa, c.penyebab, c.tanggal_pencatatan "
                 + "FROM catatan_sisa c "
                 + "LEFT JOIN kategori k ON c.kategori_id = k.id "
-                + "ORDER BY c.tanggal_pencatatan DESC, c.id DESC";
+                + "ORDER BY c.id ASC";
 
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
@@ -342,13 +342,13 @@ public class MakananService {
     }
 
     /**
-     * Menghapus seluruh data catatan sisa makanan dari database (Fitur Reset Admin).
+     * Menghapus seluruh data catatan sisa makanan dari database dan me-reset urutan ID (Fitur Reset Admin).
      */
     public boolean hapusSemuaCatatan() {
-        String sql = "DELETE FROM catatan_sisa";
         try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.executeUpdate();
+             Statement stmt = conn.createStatement()) {
+            stmt.executeUpdate("DELETE FROM catatan_sisa");
+            stmt.executeUpdate("DELETE FROM sqlite_sequence WHERE name='catatan_sisa'");
             return true;
         } catch (SQLException e) {
             System.err.println("Gagal menghapus semua catatan: " + e.getMessage());

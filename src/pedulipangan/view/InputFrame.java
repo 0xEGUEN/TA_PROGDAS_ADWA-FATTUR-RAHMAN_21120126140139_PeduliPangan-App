@@ -355,22 +355,19 @@ public class InputFrame extends JPanel {
         LocalDate hariIni = LocalDate.now();
         double totalHariIni = 0.0;
 
-        int batasTampil = Math.min(15, semua.size());
         for (int i = 0; i < semua.size(); i++) {
             CatatanSisa c = semua.get(i);
             if (hariIni.equals(c.getTanggalPencatatan())) {
                 totalHariIni += c.getBeratSisa();
             }
-            if (i < batasTampil) {
-                tableModelTerbaru.addRow(new Object[]{
-                    c.getId(),
-                    c.getTanggalPencatatan().toString(),
-                    c.getNamaMakanan(),
-                    c.getNamaKategori(),
-                    String.format("%,.1f", c.getBeratSisa()),
-                    c.getPenyebab()
-                });
-            }
+            tableModelTerbaru.addRow(new Object[]{
+                c.getId(),
+                c.getTanggalPencatatan().toString(),
+                c.getNamaMakanan(),
+                c.getNamaKategori(),
+                String.format("%,.1f", c.getBeratSisa()),
+                c.getPenyebab()
+            });
         }
         lblTotalHariIni.setText(String.format("Total Sisa Hari Ini (%s): %,.1f gram", hariIni.toString(), totalHariIni));
     }
