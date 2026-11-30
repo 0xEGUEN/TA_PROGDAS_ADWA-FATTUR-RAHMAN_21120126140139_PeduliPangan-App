@@ -202,6 +202,7 @@ public class DataMakananFrame extends JPanel {
             }
         };
 
+        tblCatatan = new JTable(tableModel);
         UIStyle.styleTable(tblCatatan);
         JScrollPane scrollPane = new JScrollPane(tblCatatan);
         scrollPane.setBorder(BorderFactory.createLineBorder(UIStyle.BORDER_LIGHT));
