@@ -345,6 +345,15 @@ public class PengujianSistem {
                 tambahKatOk && makananService.ambilSemuaKategori().size() == 6,
                 "Kategori 'Minuman' berhasil ditambahkan");
 
+        pedulipangan.view.InputFrame pInput = new pedulipangan.view.InputFrame(makananService, null);
+        pedulipangan.view.DataMakananFrame pData = new pedulipangan.view.DataMakananFrame(makananService, searchingService, analisisService, null);
+        pedulipangan.view.AnalisisFrame pAnalisis = new pedulipangan.view.AnalisisFrame(makananService, analisisService, sortingService);
+        pedulipangan.view.LaporanFrame pLaporan = new pedulipangan.view.LaporanFrame(makananService, laporanService);
+        pedulipangan.view.adminpanel pAdmin = new pedulipangan.view.adminpanel(admin, authService, makananService, null);
+        verifikasi("8.6 Inisialisasi Seluruh Panel GUI Swing",
+                pInput != null && pData != null && pAnalisis != null && pLaporan != null && pAdmin != null,
+                "5 panel utama (Input, Data, Analisis, Laporan, Admin) terinisialisasi tanpa error");
+
         // Bersihkan file sementara pengujian dan kembalikan koneksi ke pedulipangan.db
         csvOut.delete();
         txtOut.delete();
