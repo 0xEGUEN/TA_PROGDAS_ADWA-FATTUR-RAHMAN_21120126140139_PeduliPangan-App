@@ -64,14 +64,14 @@ public class AnalisisFrame extends JPanel {
         JPanel sortPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         sortPanel.setOpaque(false);
 
-        JLabel lblSort = new JLabel("Urutkan Analisis Berdasarkan (Algoritma Sorting):");
+        JLabel lblSort = new JLabel("Urutkan berdasarkan:");
         lblSort.setFont(UIStyle.FONT_BOLD);
         sortPanel.add(lblSort);
 
         cmbKriteriaUrutan = new JComboBox<>(new String[]{
-            "1. Berat Sisa Makanan Terbesar ke Terkecil",
-            "2. Jumlah Pencatatan Terbanyak (Frekuensi)",
-            "3. Kategori dengan Tingkat Pemborosan Tertinggi"
+            "Berat Sisa Terbesar ke Terkecil",
+            "Frekuensi Pencatatan Terbanyak",
+            "Kategori dengan Pemborosan Tertinggi"
         });
         UIStyle.styleComboBox(cmbKriteriaUrutan);
         cmbKriteriaUrutan.addActionListener(new ActionListener() {
@@ -82,7 +82,7 @@ public class AnalisisFrame extends JPanel {
         });
         sortPanel.add(cmbKriteriaUrutan);
 
-        JButton btnSegarkan = UIStyle.createPrimaryButton("Segarkan Analisis");
+        JButton btnSegarkan = UIStyle.createSecondaryButton("Segarkan");
         btnSegarkan.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -136,7 +136,7 @@ public class AnalisisFrame extends JPanel {
         // Bagian Bawah Tengah: Tabel Matriks Array 2D (Kategori x 7 Hari Terakhir)
         JPanel matrixCard = UIStyle.createCardPanel(14, 16, 14, 16);
         matrixCard.setLayout(new BorderLayout(8, 8));
-        JLabel lblMatrixTitle = new JLabel("Perbandingan Pemborosan Berdasarkan Periode (Rekap Array 2 Dimensi: Kategori x 7 Hari Terakhir)");
+        JLabel lblMatrixTitle = new JLabel("Matriks Pemborosan per Kategori — 7 Hari Terakhir (gram)");
         lblMatrixTitle.setFont(UIStyle.FONT_SUBTITLE);
         lblMatrixTitle.setForeground(UIStyle.TEXT_DARK);
         matrixCard.add(lblMatrixTitle, BorderLayout.NORTH);
@@ -155,18 +155,17 @@ public class AnalisisFrame extends JPanel {
         add(centerContainer, BorderLayout.CENTER);
 
         // 3. Panel Bawah: Kesimpulan Evaluasi & Rekomendasi Pengelola Kantin
-        JPanel recomCard = new UIStyle.RoundedCardPanel(16, UIStyle.LIGHT_GREEN_BG, UIStyle.SOFT_GREEN_BORDER, null);
+        JPanel recomCard = UIStyle.createCardPanel(14, 18, 14, 18);
         recomCard.setLayout(new BorderLayout(8, 4));
-        recomCard.setBorder(BorderFactory.createEmptyBorder(14, 20, 14, 20));
 
-        JLabel lblRecomHeader = new JLabel("Kesimpulan Evaluasi & Rekomendasi Pengambilan Keputusan:");
+        JLabel lblRecomHeader = new JLabel("Kesimpulan Evaluasi & Rekomendasi");
         lblRecomHeader.setFont(UIStyle.FONT_BOLD);
-        lblRecomHeader.setForeground(UIStyle.SIDEBAR_BG);
+        lblRecomHeader.setForeground(UIStyle.TEXT_DARK);
         recomCard.add(lblRecomHeader, BorderLayout.NORTH);
 
         lblRekomendasi = new JLabel("-");
-        lblRekomendasi.setFont(UIStyle.FONT_BODY);
-        lblRekomendasi.setForeground(UIStyle.TEXT_DARK);
+        lblRekomendasi.setFont(UIStyle.FONT_SMALL);
+        lblRekomendasi.setForeground(UIStyle.TEXT_MUTED);
         recomCard.add(lblRekomendasi, BorderLayout.CENTER);
 
         add(recomCard, BorderLayout.SOUTH);

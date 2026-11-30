@@ -1,5 +1,6 @@
 package pedulipangan.view;
 
+import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -7,7 +8,6 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridLayout;
@@ -27,7 +27,6 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.SwingConstants;
 import pedulipangan.model.CatatanSisa;
 import pedulipangan.model.Makanan;
 import pedulipangan.model.Pengguna;
@@ -40,8 +39,7 @@ import pedulipangan.service.SortingService;
 
 /**
  * Jendela Utama Aplikasi PeduliPangan (DashboardFrame).
- * Memuat Sidebar navigasi modern bergaya gradasi di sebelah kiri, Header bar di atas,
- * serta halaman Dashboard, Input Sisa Makanan, Data Makanan, Analisis, dan Laporan.
+ * Menggunakan sidebar slate gelap minimalis dengan ikon garis vektor dan tata letak bersih.
  */
 @SuppressWarnings("serial")
 public class DashboardFrame extends JFrame {
@@ -100,7 +98,7 @@ public class DashboardFrame extends JFrame {
     }
 
     private void initComponents() {
-        setTitle("PeduliPangan - Sistem Evaluasi Pemborosan Makanan Kantin");
+        setTitle("PeduliPangan — Sistem Evaluasi Pemborosan Makanan");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1240, 760);
         setMinimumSize(new Dimension(1060, 680));
@@ -151,34 +149,21 @@ public class DashboardFrame extends JFrame {
     }
 
     /**
-     * Membuat sidebar navigasi dengan latar gradasi hijau hutan, ikon vektor,
-     * tombol menu berindikator aktif, serta kartu profil pengguna.
+     * Membuat sidebar navigasi dengan permukaan slate gelap matte dan ikon vektor minimalis.
      */
     private JPanel buatSidebar() {
-        JPanel sidebar = new JPanel() {
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                Graphics2D g2 = (Graphics2D) g.create();
-                UIStyle.enableQualityRendering(g2);
-                GradientPaint gp = new GradientPaint(
-                        0, 0, UIStyle.SIDEBAR_DARK,
-                        0, getHeight(), UIStyle.SIDEBAR_BG
-                );
-                g2.setPaint(gp);
-                g2.fillRect(0, 0, getWidth(), getHeight());
-                g2.dispose();
-            }
-        };
+        JPanel sidebar = new JPanel();
+        sidebar.setBackground(UIStyle.SIDEBAR_DARK);
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
-        sidebar.setPreferredSize(new Dimension(250, 0));
-        sidebar.setBorder(BorderFactory.createEmptyBorder(22, 16, 20, 16));
+        sidebar.setPreferredSize(new Dimension(236, 0));
+        sidebar.setBorder(BorderFactory.createEmptyBorder(20, 14, 18, 14));
 
-        // Header Brand dengan Ikon Daun Vektor
-        JPanel brandBox = new JPanel(new BorderLayout(12, 0));
+        // Header Brand
+        JPanel brandBox = new JPanel(new BorderLayout(10, 0));
         brandBox.setOpaque(false);
         brandBox.setAlignmentX(LEFT_ALIGNMENT);
-        brandBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, 50));
+        brandBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+        brandBox.setBorder(BorderFactory.createEmptyBorder(0, 4, 0, 4));
 
         JPanel logoIcon = new JPanel() {
             @Override
@@ -186,66 +171,62 @@ public class DashboardFrame extends JFrame {
                 super.paintComponent(g);
                 Graphics2D g2 = (Graphics2D) g.create();
                 UIStyle.enableQualityRendering(g2);
-                g2.setColor(UIStyle.ACCENT_GREEN);
-                g2.fillRoundRect(0, 2, 40, 40, 12, 12);
+                g2.setColor(UIStyle.PRIMARY_GREEN);
+                g2.fillRoundRect(0, 4, 32, 32, 8, 8);
                 g2.setColor(Color.WHITE);
                 Path2D leaf = new Path2D.Double();
-                leaf.moveTo(11, 29);
-                leaf.quadTo(11, 12, 29, 12);
-                leaf.quadTo(29, 29, 11, 29);
+                leaf.moveTo(9, 26);
+                leaf.quadTo(9, 12, 23, 12);
+                leaf.quadTo(23, 26, 9, 26);
                 g2.fill(leaf);
-                g2.setColor(UIStyle.SIDEBAR_DARK);
-                g2.drawLine(13, 27, 25, 16);
                 g2.dispose();
             }
         };
         logoIcon.setOpaque(false);
-        logoIcon.setPreferredSize(new Dimension(42, 44));
+        logoIcon.setPreferredSize(new Dimension(34, 40));
         brandBox.add(logoIcon, BorderLayout.WEST);
 
-        JPanel brandText = new JPanel(new GridLayout(2, 1, 0, 1));
+        JPanel brandText = new JPanel(new GridLayout(2, 1, 0, 0));
         brandText.setOpaque(false);
-        JLabel lblBrand = new JLabel("PEDULIPANGAN");
-        lblBrand.setFont(new Font("Segoe UI", Font.BOLD, 17));
+        JLabel lblBrand = new JLabel("PeduliPangan");
+        lblBrand.setFont(new Font("Segoe UI", Font.BOLD, 15));
         lblBrand.setForeground(Color.WHITE);
-        JLabel lblTagline = new JLabel("Evaluasi Sisa Konsumsi");
+        JLabel lblTagline = new JLabel("Evaluasi Konsumsi Kantin");
         lblTagline.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-        lblTagline.setForeground(new Color(165, 214, 167));
+        lblTagline.setForeground(new Color(148, 163, 184));
         brandText.add(lblBrand);
         brandText.add(lblTagline);
         brandBox.add(brandText, BorderLayout.CENTER);
 
         sidebar.add(brandBox);
-        sidebar.add(Box.createRigidArea(new Dimension(0, 24)));
+        sidebar.add(Box.createRigidArea(new Dimension(0, 22)));
 
-        // Label Grup Menu
-        JLabel lblNavGroup = new JLabel("  MENU NAVIGASI UTAMA");
+        JLabel lblNavGroup = new JLabel("   NAVIGASI");
         lblNavGroup.setFont(new Font("Segoe UI", Font.BOLD, 10));
-        lblNavGroup.setForeground(new Color(129, 199, 132));
+        lblNavGroup.setForeground(new Color(100, 116, 139));
         lblNavGroup.setAlignmentX(LEFT_ALIGNMENT);
         sidebar.add(lblNavGroup);
         sidebar.add(Box.createRigidArea(new Dimension(0, 8)));
 
-        // Daftar Menu Navigasi
+        // Daftar Menu Navigasi (Array 2D)
         final String[][] definisiMenu = {
-            {"01", "Dashboard Utama", "DASHBOARD", "Dashboard Evaluasi Pemborosan Makanan", "Ringkasan statistik real-time & visualisasi pemborosan kantin"},
-            {"02", "Input Sisa Makanan", "INPUT", "Pencatatan Cepat Sisa Makanan Harian", "Formulir input harian untuk petugas operasional kantin"},
-            {"03", "Manajemen Data", "DATA", "Manajemen Data, Pencarian & Penyaringan", "Kelola catatan sisa makanan (CRUD, Filter, dan Binary Search)"},
-            {"04", "Analisis Pemborosan", "ANALISIS", "Analisis Statistik, Pengurutan & Matriks 2D", "Evaluasi peringkat makanan, persentase penyebab, dan tren 7 hari"},
-            {"05", "Laporan Evaluasi", "LAPORAN", "Laporan Berkala (Harian, Mingguan, Bulanan)", "Cetak laporan resmi atau ekspor data ke format CSV & TXT"},
-            {"06", "Panel Admin", "ADMIN", "Panel Administrasi & Pengaturan Akun", "Kelola akun pengguna, atur password login, kategori makanan & pemeliharaan sistem"}
+            {"0", "Ringkasan", "DASHBOARD", "Ringkasan Evaluasi", "Statistik pemborosan makanan kantin secara keseluruhan"},
+            {"1", "Catat Sisa", "INPUT", "Catat Sisa Makanan", "Input pencatatan harian sisa konsumsi makanan kantin"},
+            {"2", "Data Catatan", "DATA", "Data Catatan Sisa", "Kelola, saring, dan cari riwayat catatan sisa makanan"},
+            {"3", "Analisis", "ANALISIS", "Analisis Pemborosan", "Peringkat pemborosan, distribusi penyebab, dan matriks 7 hari"},
+            {"4", "Laporan", "LAPORAN", "Laporan Berkala", "Pratinjau, cetak, dan ekspor laporan harian, mingguan, atau bulanan"},
+            {"5", "Pengaturan Admin", "ADMIN", "Pengaturan & Akun", "Kelola akun pengguna, password login, dan master kategori"}
         };
 
         daftarTombolMenu = new SidebarMenuButton[definisiMenu.length];
         for (int i = 0; i < definisiMenu.length; i++) {
             final int indexMenu = i;
-            final String badgeNo = definisiMenu[i][0];
             final String labelMenu = definisiMenu[i][1];
             final String cardKey = definisiMenu[i][2];
             final String judulHeader = definisiMenu[i][3];
             final String subHeader = definisiMenu[i][4];
 
-            SidebarMenuButton btn = new SidebarMenuButton(badgeNo, labelMenu, i == 0);
+            SidebarMenuButton btn = new SidebarMenuButton(i, labelMenu, i == 0);
             btn.addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
@@ -254,45 +235,47 @@ public class DashboardFrame extends JFrame {
             });
             daftarTombolMenu[i] = btn;
             sidebar.add(btn);
-            sidebar.add(Box.createRigidArea(new Dimension(0, 6)));
+            sidebar.add(Box.createRigidArea(new Dimension(0, 4)));
         }
 
         sidebar.add(Box.createVerticalGlue());
 
-        // Kartu Profil Pengguna Aktif di Bawah Sidebar
-        JPanel userBox = new JPanel(new BorderLayout(10, 4)) {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                UIStyle.enableQualityRendering(g2);
-                g2.setColor(new Color(255, 255, 255, 18));
-                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
-                g2.dispose();
-                super.paintComponent(g);
-            }
-        };
-        userBox.setOpaque(false);
+        // Kartu Profil Pengguna di Bawah Sidebar
+        JPanel userBox = new JPanel(new BorderLayout(8, 2));
+        userBox.setBackground(UIStyle.SIDEBAR_BG);
         userBox.setAlignmentX(LEFT_ALIGNMENT);
-        userBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, 64));
-        userBox.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+        userBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, 58));
+        userBox.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(51, 65, 85), 1),
+                BorderFactory.createEmptyBorder(8, 12, 8, 12)
+        ));
 
         lblSidebarNamaUser = new JLabel(penggunaAktif.getNama());
         lblSidebarNamaUser.setFont(new Font("Segoe UI", Font.BOLD, 12));
         lblSidebarNamaUser.setForeground(Color.WHITE);
 
-        lblSidebarRoleUser = new JLabel("\u25CF Peran Aktif: " + penggunaAktif.getRole());
-        lblSidebarRoleUser.setFont(new Font("Segoe UI", Font.BOLD, 11));
-        lblSidebarRoleUser.setForeground(new Color(165, 214, 167));
+        lblSidebarRoleUser = new JLabel(penggunaAktif.getUsername() + "  \u00B7  " + penggunaAktif.getRole());
+        lblSidebarRoleUser.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        lblSidebarRoleUser.setForeground(new Color(148, 163, 184));
 
         userBox.add(lblSidebarNamaUser, BorderLayout.NORTH);
         userBox.add(lblSidebarRoleUser, BorderLayout.SOUTH);
         sidebar.add(userBox);
-        sidebar.add(Box.createRigidArea(new Dimension(0, 12)));
+        sidebar.add(Box.createRigidArea(new Dimension(0, 8)));
 
-        // Tombol Logout Modern
-        JButton btnLogout = UIStyle.createDangerButton("Keluar / Logout Sesi");
+        // Tombol Keluar Sesi bergaya Ghost Dark Slate (tidak mencolok merah)
+        JButton btnLogout = new UIStyle.ModernButton(
+                "Keluar Sesi",
+                UIStyle.SIDEBAR_BG,
+                new Color(51, 65, 85),
+                new Color(71, 85, 105),
+                new Color(203, 213, 225),
+                new Color(51, 65, 85),
+                8
+        );
+        btnLogout.setFont(UIStyle.FONT_SMALL_BOLD);
         btnLogout.setAlignmentX(LEFT_ALIGNMENT);
-        btnLogout.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        btnLogout.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
         btnLogout.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -305,18 +288,18 @@ public class DashboardFrame extends JFrame {
     }
 
     /**
-     * Tombol Menu Sidebar Kustom dengan sudut membulat, nomor badge, dan indikator bar aktif.
+     * Tombol Menu Sidebar dengan ikon garis vektor 1.5px dan indikator aktif yang bersih.
      */
     private static class SidebarMenuButton extends JButton {
 
-        private final String badgeText;
+        private final int iconIndex;
         private final String titleText;
         private boolean active;
         private boolean hovered = false;
 
-        public SidebarMenuButton(String badgeText, String titleText, boolean active) {
+        public SidebarMenuButton(int iconIndex, String titleText, boolean active) {
             super(titleText);
-            this.badgeText = badgeText;
+            this.iconIndex = iconIndex;
             this.titleText = titleText;
             this.active = active;
 
@@ -325,8 +308,8 @@ public class DashboardFrame extends JFrame {
             setBorderPainted(false);
             setOpaque(false);
             setAlignmentX(LEFT_ALIGNMENT);
-            setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
-            setPreferredSize(new Dimension(218, 44));
+            setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+            setPreferredSize(new Dimension(208, 38));
             setCursor(new Cursor(Cursor.HAND_CURSOR));
 
             addMouseListener(new MouseAdapter() {
@@ -358,30 +341,67 @@ public class DashboardFrame extends JFrame {
             int h = getHeight();
 
             if (active) {
-                g2.setColor(UIStyle.PRIMARY_GREEN);
-                g2.fillRoundRect(0, 0, w, h, 10, 10);
-                // Garis indikator hijau terang di sisi kiri
-                g2.setColor(new Color(129, 199, 132));
-                g2.fillRoundRect(0, 8, 4, h - 16, 4, 4);
+                g2.setColor(UIStyle.SIDEBAR_BG);
+                g2.fillRoundRect(0, 0, w, h, 8, 8);
+                g2.setColor(UIStyle.ACCENT_GREEN);
+                g2.fillRoundRect(0, 8, 3, h - 16, 3, 3);
             } else if (hovered) {
-                g2.setColor(new Color(255, 255, 255, 22));
-                g2.fillRoundRect(0, 0, w, h, 10, 10);
+                g2.setColor(new Color(255, 255, 255, 12));
+                g2.fillRoundRect(0, 0, w, h, 8, 8);
             }
 
-            // Badge nomor menu
-            g2.setColor(active ? new Color(255, 255, 255, 45) : new Color(255, 255, 255, 20));
-            g2.fillRoundRect(12, (h - 24) / 2, 26, 24, 7, 7);
+            Color fg = active ? Color.WHITE : new Color(148, 163, 184);
+            Color iconColor = active ? UIStyle.ACCENT_GREEN : new Color(148, 163, 184);
 
-            g2.setFont(new Font("Segoe UI", Font.BOLD, 11));
-            g2.setColor(active ? Color.WHITE : new Color(165, 214, 167));
-            g2.drawString(badgeText, 18, (h + 9) / 2 - 1);
+            // Gambar Ikon Vektor Minimalis 14x14 di sisi kiri
+            drawMenuIcon(g2, iconIndex, 14, (h - 14) / 2, iconColor);
 
             // Teks menu
             g2.setFont(new Font("Segoe UI", active ? Font.BOLD : Font.PLAIN, 13));
-            g2.setColor(active ? Color.WHITE : new Color(226, 232, 240));
-            g2.drawString(titleText, 48, (h + 10) / 2 - 1);
+            g2.setColor(fg);
+            g2.drawString(titleText, 38, (h + 10) / 2 - 1);
 
             g2.dispose();
+        }
+
+        private void drawMenuIcon(Graphics2D g2, int idx, int x, int y, Color col) {
+            g2.setColor(col);
+            g2.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            switch (idx) {
+                case 0: // Ringkasan (Grid 2x2)
+                    g2.drawRoundRect(x, y, 5, 5, 2, 2);
+                    g2.drawRoundRect(x + 8, y, 5, 5, 2, 2);
+                    g2.drawRoundRect(x, y + 8, 5, 5, 2, 2);
+                    g2.drawRoundRect(x + 8, y + 8, 5, 5, 2, 2);
+                    break;
+                case 1: // Catat Sisa (Plus in box)
+                    g2.drawRoundRect(x, y, 13, 13, 3, 3);
+                    g2.drawLine(x + 6, y + 3, x + 6, y + 10);
+                    g2.drawLine(x + 3, y + 6, x + 10, y + 6);
+                    break;
+                case 2: // Data Catatan (Table rows)
+                    g2.drawRoundRect(x, y, 13, 13, 3, 3);
+                    g2.drawLine(x, y + 4, x + 13, y + 4);
+                    g2.drawLine(x + 4, y + 8, x + 10, y + 8);
+                    break;
+                case 3: // Analisis (Bar chart)
+                    g2.drawLine(x + 2, y + 12, x + 2, y + 7);
+                    g2.drawLine(x + 6, y + 12, x + 6, y + 2);
+                    g2.drawLine(x + 11, y + 12, x + 11, y + 5);
+                    break;
+                case 4: // Laporan (Document)
+                    g2.drawRoundRect(x + 1, y, 11, 13, 2, 2);
+                    g2.drawLine(x + 4, y + 4, x + 9, y + 4);
+                    g2.drawLine(x + 4, y + 7, x + 9, y + 7);
+                    g2.drawLine(x + 4, y + 10, x + 7, y + 10);
+                    break;
+                default: // Pengaturan Admin (Sliders)
+                    g2.drawLine(x + 1, y + 3, x + 12, y + 3);
+                    g2.fillOval(x + 3, y + 1, 4, 4);
+                    g2.drawLine(x + 1, y + 10, x + 12, y + 10);
+                    g2.fillOval(x + 7, y + 8, 4, 4);
+                    break;
+            }
         }
     }
 
@@ -400,17 +420,17 @@ public class DashboardFrame extends JFrame {
         header.setBackground(UIStyle.CARD_WHITE);
         header.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, UIStyle.BORDER_LIGHT),
-                BorderFactory.createEmptyBorder(14, 26, 14, 26)
+                BorderFactory.createEmptyBorder(14, 24, 14, 24)
         ));
 
         JPanel titleStack = new JPanel(new GridLayout(2, 1, 0, 2));
         titleStack.setOpaque(false);
 
-        lblHeaderJudul = new JLabel("Dashboard Evaluasi Pemborosan Makanan");
+        lblHeaderJudul = new JLabel("Ringkasan Evaluasi");
         lblHeaderJudul.setFont(UIStyle.FONT_TITLE);
         lblHeaderJudul.setForeground(UIStyle.TEXT_DARK);
 
-        lblHeaderSub = new JLabel("Ringkasan statistik real-time & visualisasi pemborosan kantin");
+        lblHeaderSub = new JLabel("Statistik pemborosan makanan kantin secara keseluruhan");
         lblHeaderSub.setFont(UIStyle.FONT_SMALL);
         lblHeaderSub.setForeground(UIStyle.TEXT_MUTED);
 
@@ -418,18 +438,17 @@ public class DashboardFrame extends JFrame {
         titleStack.add(lblHeaderSub);
         header.add(titleStack, BorderLayout.WEST);
 
-        // Badge tanggal & status di kanan header
         JPanel rightBadgeBox = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
         rightBadgeBox.setOpaque(false);
 
-        JLabel lblDatePill = new JLabel("  \uD83D\uDCC5 Tanggal: " + LocalDate.now().toString() + "  ");
+        JLabel lblDatePill = new JLabel(LocalDate.now().toString());
         lblDatePill.setFont(UIStyle.FONT_SMALL_BOLD);
         lblDatePill.setOpaque(true);
-        lblDatePill.setBackground(UIStyle.LIGHT_GREEN_BG);
-        lblDatePill.setForeground(UIStyle.PRIMARY_GREEN);
+        lblDatePill.setBackground(UIStyle.ColorBG_NEUTRAL);
+        lblDatePill.setForeground(UIStyle.TEXT_MUTED);
         lblDatePill.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(UIStyle.SOFT_GREEN_BORDER, 1),
-                BorderFactory.createEmptyBorder(5, 10, 5, 10)
+                BorderFactory.createLineBorder(UIStyle.BORDER_LIGHT, 1),
+                BorderFactory.createEmptyBorder(4, 10, 4, 10)
         ));
 
         rightBadgeBox.add(lblDatePill);
@@ -443,68 +462,67 @@ public class DashboardFrame extends JFrame {
         dashPanel.setBackground(UIStyle.ColorBG_NEUTRAL);
         dashPanel.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
-        // 1. Empat Kartu Statistik Utama (KPI Cards) dengan Pita Aksen Membulat
-        JPanel kpiGrid = new JPanel(new GridLayout(1, 4, 16, 0));
+        // 1. Empat Kartu Metrik Utama (Bersih, Tanpa Pita Warna-warni Mencolok)
+        JPanel kpiGrid = new JPanel(new GridLayout(1, 4, 14, 0));
         kpiGrid.setBackground(UIStyle.ColorBG_NEUTRAL);
 
         lblKpiTotalBerat = new JLabel("0 g");
-        lblKpiSubTotalBerat = new JLabel("0,00 kg total keseluruhan");
-        kpiGrid.add(buatKartuKpi("TOTAL BERAT SISA", lblKpiTotalBerat, lblKpiSubTotalBerat, UIStyle.PRIMARY_GREEN));
+        lblKpiSubTotalBerat = new JLabel("0,00 kg total");
+        kpiGrid.add(buatKartuMetrik("Total Berat Sisa", lblKpiTotalBerat, lblKpiSubTotalBerat));
 
         lblKpiJumlahCatatan = new JLabel("0 Catatan");
-        lblKpiSubRataRata = new JLabel("Rata-rata: 0 g / catatan");
-        kpiGrid.add(buatKartuKpi("JUMLAH PENCATATAN", lblKpiJumlahCatatan, lblKpiSubRataRata, UIStyle.INFO_TEAL));
+        lblKpiSubRataRata = new JLabel("Rata-rata 0 g / catatan");
+        kpiGrid.add(buatKartuMetrik("Volume Pencatatan", lblKpiJumlahCatatan, lblKpiSubRataRata));
 
         lblKpiMakananTertinggi = new JLabel("-");
         lblKpiSubMakananTertinggi = new JLabel("0 g terbuang");
-        kpiGrid.add(buatKartuKpi("SISA MAKANAN TERBANYAK", lblKpiMakananTertinggi, lblKpiSubMakananTertinggi, UIStyle.WARNING_AMBER));
+        kpiGrid.add(buatKartuMetrik("Sisa Terbanyak", lblKpiMakananTertinggi, lblKpiSubMakananTertinggi));
 
         lblKpiPenyebabDominan = new JLabel("-");
-        lblKpiSubPenyebabDominan = new JLabel("Penyebab utama sisa");
-        kpiGrid.add(buatKartuKpi("PENYEBAB PALING DOMINAN", lblKpiPenyebabDominan, lblKpiSubPenyebabDominan, UIStyle.DANGER_RED));
+        lblKpiSubPenyebabDominan = new JLabel("Penyebab utama");
+        kpiGrid.add(buatKartuMetrik("Penyebab Dominan", lblKpiPenyebabDominan, lblKpiSubPenyebabDominan));
 
         dashPanel.add(kpiGrid, BorderLayout.NORTH);
 
         // 2. Dua Grafik Visual Statistik Pemborosan di Tengah
-        JPanel chartsGrid = new JPanel(new GridLayout(1, 2, 16, 0));
+        JPanel chartsGrid = new JPanel(new GridLayout(1, 2, 14, 0));
         chartsGrid.setBackground(UIStyle.ColorBG_NEUTRAL);
 
         grafikDashboardKategori = new UIStyle.GrafikBarPanel(
-                "Distribusi Pemborosan per Kategori Makanan", UIStyle.PRIMARY_GREEN);
+                "Distribusi per Kategori Makanan", UIStyle.PRIMARY_GREEN);
         grafikDashboardPenyebab = new UIStyle.GrafikBarPanel(
-                "Distribusi Pemborosan per Penyebab Sisa", UIStyle.INFO_TEAL);
+                "Distribusi per Penyebab Sisa", UIStyle.INFO_TEAL);
 
         chartsGrid.add(grafikDashboardKategori);
         chartsGrid.add(grafikDashboardPenyebab);
         dashPanel.add(chartsGrid, BorderLayout.CENTER);
 
         // 3. Panel Bawah: Ringkasan Pemborosan Harian & Tombol Pintas Pencatatan
-        JPanel dailyCard = new UIStyle.RoundedCardPanel(16, UIStyle.LIGHT_GREEN_BG, UIStyle.SOFT_GREEN_BORDER, null);
-        dailyCard.setLayout(new BorderLayout(16, 8));
-        dailyCard.setBorder(BorderFactory.createEmptyBorder(16, 22, 16, 22));
+        JPanel dailyCard = UIStyle.createCardPanel(14, 18, 14, 18);
+        dailyCard.setLayout(new BorderLayout(16, 6));
 
-        JPanel dailyTextPanel = new JPanel(new GridLayout(2, 1, 4, 4));
+        JPanel dailyTextPanel = new JPanel(new GridLayout(2, 1, 2, 2));
         dailyTextPanel.setOpaque(false);
 
-        lblRingkasanHarian = new JLabel("Ringkasan Pemborosan Hari Ini: 0,0 gram (0 pencatatan)");
+        lblRingkasanHarian = new JLabel("Hari Ini: 0,0 gram (0 pencatatan)");
         lblRingkasanHarian.setFont(UIStyle.FONT_SUBTITLE);
-        lblRingkasanHarian.setForeground(UIStyle.SIDEBAR_DARK);
+        lblRingkasanHarian.setForeground(UIStyle.TEXT_DARK);
 
         lblRekomendasiHarian = new JLabel("Rekomendasi: -");
-        lblRekomendasiHarian.setFont(UIStyle.FONT_BODY);
-        lblRekomendasiHarian.setForeground(UIStyle.TEXT_DARK);
+        lblRekomendasiHarian.setFont(UIStyle.FONT_SMALL);
+        lblRekomendasiHarian.setForeground(UIStyle.TEXT_MUTED);
 
         dailyTextPanel.add(lblRingkasanHarian);
         dailyTextPanel.add(lblRekomendasiHarian);
 
-        JButton btnKeInput = UIStyle.createPrimaryButton("+ Catat Sisa Makanan Baru");
-        btnKeInput.setPreferredSize(new Dimension(225, 42));
+        JButton btnKeInput = UIStyle.createPrimaryButton("Catat Sisa Baru");
+        btnKeInput.setPreferredSize(new Dimension(160, 36));
         btnKeInput.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 pindahHalaman(1, "INPUT",
-                        "Pencatatan Cepat Sisa Makanan Harian",
-                        "Formulir input harian untuk petugas operasional kantin");
+                        "Catat Sisa Makanan",
+                        "Input pencatatan harian sisa konsumsi makanan kantin");
             }
         });
 
@@ -515,9 +533,9 @@ public class DashboardFrame extends JFrame {
         return dashPanel;
     }
 
-    private JPanel buatKartuKpi(String judul, JLabel lblNilaiUtama, JLabel lblSubNilai, Color warnaAksen) {
-        JPanel card = UIStyle.createAccentCardPanel(warnaAksen, 14, 18, 14, 18);
-        card.setLayout(new BorderLayout(4, 8));
+    private JPanel buatKartuMetrik(String judul, JLabel lblNilaiUtama, JLabel lblSubNilai) {
+        JPanel card = UIStyle.createCardPanel(14, 16, 14, 16);
+        card.setLayout(new BorderLayout(4, 6));
 
         JLabel lblTitle = new JLabel(judul);
         lblTitle.setFont(UIStyle.FONT_SMALL_BOLD);
@@ -526,8 +544,8 @@ public class DashboardFrame extends JFrame {
         lblNilaiUtama.setFont(UIStyle.FONT_KPI_VALUE);
         lblNilaiUtama.setForeground(UIStyle.TEXT_DARK);
 
-        lblSubNilai.setFont(UIStyle.FONT_SMALL_BOLD);
-        lblSubNilai.setForeground(warnaAksen);
+        lblSubNilai.setFont(UIStyle.FONT_SMALL);
+        lblSubNilai.setForeground(UIStyle.TEXT_MUTED);
 
         card.add(lblTitle, BorderLayout.NORTH);
         card.add(lblNilaiUtama, BorderLayout.CENTER);
@@ -547,16 +565,15 @@ public class DashboardFrame extends JFrame {
         Makanan makananTertinggi = analisisService.identifikasiMakananSisaTertinggi(semuaCatatan);
         String penyebabDominan = analisisService.identifikasiPenyebabDominan(semuaCatatan);
 
-        // Update 4 Kartu KPI
         lblKpiTotalBerat.setText(String.format("%,.0f g", totalBerat));
-        lblKpiSubTotalBerat.setText(String.format("Setara %,.2f kg sisa makanan", totalBerat / 1000.0));
+        lblKpiSubTotalBerat.setText(String.format("Setara %,.2f kg keseluruhan", totalBerat / 1000.0));
 
         lblKpiJumlahCatatan.setText(jumlahCatatan + " Catatan");
-        lblKpiSubRataRata.setText(String.format("Rata-rata: %,.1f g / catatan", rataRata));
+        lblKpiSubRataRata.setText(String.format("Rata-rata %,.1f g / catatan", rataRata));
 
         if (makananTertinggi != null) {
             lblKpiMakananTertinggi.setText(makananTertinggi.getNamaMakanan());
-            lblKpiSubMakananTertinggi.setText(String.format("%,.0f g (%d kali tercatat)",
+            lblKpiSubMakananTertinggi.setText(String.format("%,.0f g (%d pencatatan)",
                     makananTertinggi.getTotalBeratSisa(), makananTertinggi.getJumlahPencatatan()));
         } else {
             lblKpiMakananTertinggi.setText("-");
@@ -566,21 +583,19 @@ public class DashboardFrame extends JFrame {
         Map<String, Double> persenPenyebab = analisisService.hitungPersentasePerPenyebab(semuaCatatan);
         double persenDom = persenPenyebab.containsKey(penyebabDominan) ? persenPenyebab.get(penyebabDominan) : 0.0;
         lblKpiPenyebabDominan.setText(penyebabDominan);
-        lblKpiSubPenyebabDominan.setText(String.format("Kontribusi: %.1f%% dari total sisa", persenDom));
+        lblKpiSubPenyebabDominan.setText(String.format("%.1f%% dari total berat sisa", persenDom));
 
-        // Update Grafik Dashboard
         Map<String, Double> beratKategori = analisisService.hitungBeratPerKategori(semuaCatatan);
         Map<String, Double> beratPenyebab = analisisService.hitungBeratPerPenyebab(semuaCatatan);
         grafikDashboardKategori.setData(beratKategori, totalBerat);
         grafikDashboardPenyebab.setData(beratPenyebab, totalBerat);
 
-        // Update Ringkasan Harian
         LocalDate hariIni = LocalDate.now();
         ArrayList<CatatanSisa> catatanHariIni = searchingService.cariBerdasarkanTanggal(semuaCatatan, hariIni);
         double beratHariIni = analisisService.hitungTotalSisa(catatanHariIni);
         String statusHariIni = analisisService.tentukanStatusEvaluasi(beratHariIni);
         lblRingkasanHarian.setText(String.format(
-                "Ringkasan Pemborosan Hari Ini (%s): %,.1f gram dari %d pencatatan  \u2014  Status: %s",
+                "Hari Ini (%s): %,.1f g dari %d pencatatan  \u00B7  Status %s",
                 hariIni.toString(), beratHariIni, catatanHariIni.size(), statusHariIni
         ));
 
@@ -588,14 +603,13 @@ public class DashboardFrame extends JFrame {
                 penyebabDominan,
                 makananTertinggi != null ? makananTertinggi.getNamaMakanan() : null
         );
-        lblRekomendasiHarian.setText("Rekomendasi Keputusan: " + rekomendasi);
+        lblRekomendasiHarian.setText("Rekomendasi: " + rekomendasi);
 
-        // Segarkan sub-panel jika sudah diinisialisasi
         if (lblSidebarNamaUser != null) {
             lblSidebarNamaUser.setText(penggunaAktif.getNama());
         }
         if (lblSidebarRoleUser != null) {
-            lblSidebarRoleUser.setText("\u25CF Peran Aktif: " + penggunaAktif.getRole());
+            lblSidebarRoleUser.setText(penggunaAktif.getUsername() + "  \u00B7  " + penggunaAktif.getRole());
         }
         if (panelInput != null) {
             panelInput.muatKategori();
@@ -618,8 +632,8 @@ public class DashboardFrame extends JFrame {
     private void prosesLogout() {
         int jawab = JOptionPane.showConfirmDialog(
                 this,
-                "Apakah Anda yakin ingin keluar dari sesi pengguna saat ini?",
-                "Konfirmasi Logout",
+                "Keluar dari sesi pengguna saat ini?",
+                "Konfirmasi Keluar",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.QUESTION_MESSAGE
         );

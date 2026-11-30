@@ -61,9 +61,9 @@ public class InputFrame extends JPanel {
         JPanel formCard = UIStyle.createCardPanel(20, 24, 20, 24);
         formCard.setLayout(new BorderLayout(12, 14));
 
-        JLabel lblFormTitle = new JLabel("Form Pencatatan Cepat Sisa Makanan Kantin");
+        JLabel lblFormTitle = new JLabel("Input Catatan Sisa Makanan");
         lblFormTitle.setFont(UIStyle.FONT_SUBTITLE);
-        lblFormTitle.setForeground(UIStyle.PRIMARY_GREEN);
+        lblFormTitle.setForeground(UIStyle.TEXT_DARK);
         formCard.add(lblFormTitle, BorderLayout.NORTH);
 
         JPanel gridPanel = new JPanel(new GridBagLayout());
@@ -192,10 +192,10 @@ public class InputFrame extends JPanel {
         // Baris Tombol Simpan & Reset
         JPanel actionPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         actionPanel.setOpaque(false);
-        JButton btnSimpan = UIStyle.createPrimaryButton("+ SIMPAN CATATAN SISA");
-        btnSimpan.setPreferredSize(new Dimension(215, 40));
+        JButton btnSimpan = UIStyle.createPrimaryButton("Simpan Catatan");
+        btnSimpan.setPreferredSize(new Dimension(160, 36));
         JButton btnBersihkan = UIStyle.createSecondaryButton("Bersihkan Form");
-        btnBersihkan.setPreferredSize(new Dimension(145, 40));
+        btnBersihkan.setPreferredSize(new Dimension(135, 36));
 
         btnSimpan.addActionListener(new ActionListener() {
             @Override

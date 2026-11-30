@@ -1,7 +1,6 @@
 package pedulipangan.view;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
@@ -32,10 +31,10 @@ import pedulipangan.service.AuthService;
 import pedulipangan.service.MakananService;
 
 /**
- * Halaman Panel Administrasi & Pengaturan Sistem (adminpanel).
- * Menyediakan fitur manajemen akun pengguna, pengaturan/reset password login,
- * ganti password cepat akun aktif, pengelolaan master kategori makanan,
- * serta pemeliharaan database SQLite.
+ * Halaman Pengaturan & Administrasi Sistem (adminpanel).
+ * Dirancang dengan tata letak pengaturan modern: header konteks sesi di bagian atas,
+ * tabel manajemen akun dengan toolbar terintegrasi di kiri, serta form keamanan password
+ * dan pengelolaan master kategori di kanan.
  */
 @SuppressWarnings("serial")
 public class adminpanel extends JPanel {
@@ -45,23 +44,17 @@ public class adminpanel extends JPanel {
     private final MakananService makananService;
     private final Runnable onDataChangedCallback;
 
-    // Komponen KPI Ringkasan Admin
-    private JLabel lblKpiTotalUser;
-    private JLabel lblKpiSubTotalUser;
-    private JLabel lblKpiSesiAktif;
-    private JLabel lblKpiSubSesiAktif;
-    private JLabel lblKpiTotalKategori;
-    private JLabel lblKpiSubTotalKategori;
-    private JLabel lblKpiStatusDb;
-    private JLabel lblKpiSubStatusDb;
+    // Baris Konteks Atas
+    private JLabel lblSesiInfo;
+    private JLabel lblStatistikSistem;
 
     // Tabel & Data Pengguna
     private JTable tblPengguna;
     private DefaultTableModel modelPengguna;
     private ArrayList<Pengguna> daftarPengguna = new ArrayList<>();
 
-    // Form Ganti Password Cepat (Akun Aktif)
-    private JLabel lblInfoAkunSaya;
+    // Form Ganti Password Akun Sendiri
+    private JLabel lblSubAkunSaya;
     private JPasswordField txtPassLama;
     private JPasswordField txtPassBaru;
     private JPasswordField txtPassKonfirmasi;
@@ -89,94 +82,81 @@ public class adminpanel extends JPanel {
     }
 
     private void initComponents() {
-        setLayout(new BorderLayout(16, 16));
+        setLayout(new BorderLayout(14, 14));
         setBackground(UIStyle.ColorBG_NEUTRAL);
-        setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
+        setBorder(BorderFactory.createEmptyBorder(18, 24, 18, 24));
 
-        // 1. Baris Atas: 4 Kartu KPI Administrasi
-        JPanel kpiGrid = new JPanel(new GridLayout(1, 4, 16, 0));
-        kpiGrid.setBackground(UIStyle.ColorBG_NEUTRAL);
+        // 1. Baris Konteks Sesi & Ringkasan Sistem (Tenang & Ringkas)
+        JPanel contextBar = UIStyle.createCardPanel(12, 18, 12, 18);
+        contextBar.setLayout(new BorderLayout(12, 0));
 
-        lblKpiTotalUser = new JLabel("0 Akun");
-        lblKpiSubTotalUser = new JLabel("0 Pengelola | 0 Petugas");
-        kpiGrid.add(buatKartuKpi("TOTAL AKUN PENGGUNA", lblKpiTotalUser, lblKpiSubTotalUser, UIStyle.PRIMARY_GREEN));
+        lblSesiInfo = new JLabel("Sesi Aktif: -");
+        lblSesiInfo.setFont(UIStyle.FONT_BOLD);
+        lblSesiInfo.setForeground(UIStyle.TEXT_DARK);
 
-        lblKpiSesiAktif = new JLabel(penggunaAktif.getUsername());
-        lblKpiSubSesiAktif = new JLabel("Role: " + penggunaAktif.getRole());
-        kpiGrid.add(buatKartuKpi("AKUN SEDANG LOGIN", lblKpiSesiAktif, lblKpiSubSesiAktif, UIStyle.INFO_TEAL));
+        lblStatistikSistem = new JLabel("0 Akun  \u00B7  0 Kategori  \u00B7  pedulipangan.db");
+        lblStatistikSistem.setFont(UIStyle.FONT_SMALL);
+        lblStatistikSistem.setForeground(UIStyle.TEXT_MUTED);
 
-        lblKpiTotalKategori = new JLabel("0 Kategori");
-        lblKpiSubTotalKategori = new JLabel("Master kategori makanan");
-        kpiGrid.add(buatKartuKpi("MASTER KATEGORI", lblKpiTotalKategori, lblKpiSubTotalKategori, UIStyle.WARNING_AMBER));
+        contextBar.add(lblSesiInfo, BorderLayout.WEST);
+        contextBar.add(lblStatistikSistem, BorderLayout.EAST);
+        add(contextBar, BorderLayout.NORTH);
 
-        lblKpiStatusDb = new JLabel("0 Catatan");
-        lblKpiSubStatusDb = new JLabel("SQLite: pedulipangan.db");
-        kpiGrid.add(buatKartuKpi("DATABASE & CATATAN", lblKpiStatusDb, lblKpiSubStatusDb, UIStyle.SIDEBAR_BG));
-
-        add(kpiGrid, BorderLayout.NORTH);
-
-        // 2. Area Tengah: 2 Kolom (Kiri = Manajemen Pengguna & Password, Kanan = Ganti Password Cepat & Master Data)
+        // 2. Area Utama: 2 Kolom (Kiri = Daftar Akun Pengguna, Kanan = Keamanan Password & Master Kategori)
         JPanel centerGrid = new JPanel(new GridLayout(1, 2, 16, 0));
         centerGrid.setBackground(UIStyle.ColorBG_NEUTRAL);
 
-        JPanel panelKiriPengguna = buatPanelManajemenPengguna();
-        JPanel panelKananPengaturan = buatPanelKananPengaturan();
-
-        centerGrid.add(panelKiriPengguna);
-        centerGrid.add(panelKananPengaturan);
+        centerGrid.add(buatPanelManajemenPengguna());
+        centerGrid.add(buatPanelKananPengaturan());
 
         add(centerGrid, BorderLayout.CENTER);
     }
 
-    private JPanel buatKartuKpi(String judul, JLabel lblUtama, JLabel lblSub, Color warnaAksen) {
-        JPanel card = UIStyle.createAccentCardPanel(warnaAksen, 12, 16, 12, 16);
-        card.setLayout(new BorderLayout(4, 6));
-
-        JLabel lblTitle = new JLabel(judul);
-        lblTitle.setFont(UIStyle.FONT_SMALL_BOLD);
-        lblTitle.setForeground(UIStyle.TEXT_MUTED);
-
-        lblUtama.setFont(UIStyle.FONT_KPI_VALUE);
-        lblUtama.setForeground(UIStyle.TEXT_DARK);
-
-        lblSub.setFont(UIStyle.FONT_SMALL_BOLD);
-        lblSub.setForeground(warnaAksen);
-
-        card.add(lblTitle, BorderLayout.NORTH);
-        card.add(lblUtama, BorderLayout.CENTER);
-        card.add(lblSub, BorderLayout.SOUTH);
-        return card;
-    }
-
     /**
-     * Membuat panel kiri untuk mengelola daftar akun pengguna, reset password login,
-     * tambah akun baru, ubah profil/role, dan hapus akun.
+     * Panel kiri: Daftar akun pengguna dengan tombol "+ Tambah Akun" di header
+     * dan baris aksi inline di bagian bawah tabel.
      */
     private JPanel buatPanelManajemenPengguna() {
-        JPanel card = UIStyle.createCardPanel(18, 20, 18, 20);
+        JPanel card = UIStyle.createCardPanel(16, 18, 16, 18);
         card.setLayout(new BorderLayout(12, 12));
 
-        // Header Kartu
-        JPanel headerBox = new JPanel(new BorderLayout(8, 2));
-        headerBox.setOpaque(false);
+        // Header Kartu + Tombol Tambah di Kanan
+        JPanel headerRow = new JPanel(new BorderLayout(8, 0));
+        headerRow.setOpaque(false);
 
-        JLabel lblTitle = new JLabel("Manajemen Akun Pengguna & Password Login");
+        JPanel titleStack = new JPanel(new GridLayout(2, 1, 0, 2));
+        titleStack.setOpaque(false);
+        JLabel lblTitle = new JLabel("Akun Pengguna");
         lblTitle.setFont(UIStyle.FONT_SUBTITLE);
         lblTitle.setForeground(UIStyle.TEXT_DARK);
 
-        String teksHakAkses = penggunaAktif.isPengelola()
-                ? "Mode Pengelola: Akses penuh kelola semua akun & reset password"
-                : "Mode Petugas: Hanya dapat melihat daftar & mengubah password akun sendiri";
-        JLabel lblSub = new JLabel(teksHakAkses);
+        String subTeks = penggunaAktif.isPengelola()
+                ? "Kelola akun pengelola dan petugas operasional"
+                : "Daftar akun terdaftar (ubah password akun Anda di panel kanan)";
+        JLabel lblSub = new JLabel(subTeks);
         lblSub.setFont(UIStyle.FONT_SMALL);
-        lblSub.setForeground(penggunaAktif.isPengelola() ? UIStyle.PRIMARY_GREEN : UIStyle.WARNING_AMBER);
+        lblSub.setForeground(UIStyle.TEXT_MUTED);
 
-        headerBox.add(lblTitle, BorderLayout.NORTH);
-        headerBox.add(lblSub, BorderLayout.SOUTH);
-        card.add(headerBox, BorderLayout.NORTH);
+        titleStack.add(lblTitle);
+        titleStack.add(lblSub);
+        headerRow.add(titleStack, BorderLayout.WEST);
+
+        JButton btnTambahUser = UIStyle.createPrimaryButton("+ Tambah Akun");
+        btnTambahUser.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                tampilkanDialogTambahPengguna();
+            }
+        });
+        JPanel rightBtnWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 2));
+        rightBtnWrap.setOpaque(false);
+        rightBtnWrap.add(btnTambahUser);
+        headerRow.add(rightBtnWrap, BorderLayout.EAST);
+
+        card.add(headerRow, BorderLayout.NORTH);
 
         // Tabel Daftar Pengguna
-        String[] kolom = {"ID", "Username", "Nama Lengkap", "Role", "Status Sesi"};
+        String[] kolom = {"ID", "Username", "Nama Lengkap", "Peran", "Status"};
         modelPengguna = new DefaultTableModel(kolom, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -186,31 +166,23 @@ public class adminpanel extends JPanel {
 
         tblPengguna = new JTable(modelPengguna);
         UIStyle.styleTable(tblPengguna);
-        tblPengguna.getColumnModel().getColumn(0).setMaxWidth(48);
-        tblPengguna.getColumnModel().getColumn(1).setPreferredWidth(95);
-        tblPengguna.getColumnModel().getColumn(2).setPreferredWidth(165);
-        tblPengguna.getColumnModel().getColumn(3).setPreferredWidth(90);
-        tblPengguna.getColumnModel().getColumn(4).setPreferredWidth(95);
+        tblPengguna.getColumnModel().getColumn(0).setMaxWidth(46);
+        tblPengguna.getColumnModel().getColumn(1).setPreferredWidth(90);
+        tblPengguna.getColumnModel().getColumn(2).setPreferredWidth(160);
+        tblPengguna.getColumnModel().getColumn(3).setPreferredWidth(88);
+        tblPengguna.getColumnModel().getColumn(4).setPreferredWidth(85);
 
         JScrollPane scrollUser = new JScrollPane(tblPengguna);
         scrollUser.setBorder(BorderFactory.createLineBorder(UIStyle.BORDER_LIGHT));
         card.add(scrollUser, BorderLayout.CENTER);
 
-        // Panel Tombol Aksi Pengguna (2 Baris agar Rapi & Jelas)
-        JPanel actionContainer = new JPanel(new GridLayout(2, 2, 8, 8));
-        actionContainer.setOpaque(false);
+        // Toolbar Aksi Baris Terpilih
+        JPanel bottomToolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        bottomToolbar.setOpaque(false);
 
-        JButton btnTambahUser = UIStyle.createPrimaryButton("+ Tambah Akun Baru");
-        JButton btnResetPass = UIStyle.createPrimaryButton("Atur / Reset Password");
-        JButton btnEditUser = UIStyle.createSecondaryButton("Edit Profil & Role");
-        JButton btnHapusUser = UIStyle.createDangerButton("Hapus Akun Terpilih");
-
-        btnTambahUser.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                tampilkanDialogTambahPengguna();
-            }
-        });
+        JButton btnResetPass = UIStyle.createSecondaryButton("Atur Password...");
+        JButton btnEditUser = UIStyle.createSecondaryButton("Edit Profil...");
+        JButton btnHapusUser = UIStyle.createDangerButton("Hapus Akun");
 
         btnResetPass.addActionListener(new ActionListener() {
             @Override
@@ -233,97 +205,102 @@ public class adminpanel extends JPanel {
             }
         });
 
-        actionContainer.add(btnTambahUser);
-        actionContainer.add(btnResetPass);
-        actionContainer.add(btnEditUser);
-        actionContainer.add(btnHapusUser);
+        bottomToolbar.add(btnResetPass);
+        bottomToolbar.add(btnEditUser);
+        bottomToolbar.add(btnHapusUser);
 
-        card.add(actionContainer, BorderLayout.SOUTH);
+        card.add(bottomToolbar, BorderLayout.SOUTH);
         return card;
     }
 
     /**
-     * Membuat panel kanan yang memuat:
-     * (1) Form Ganti Password Cepat untuk akun yang sedang login,
-     * (2) Manajemen Master Kategori Makanan & Pemeliharaan Database.
+     * Panel kanan: (1) Kartu Ubah Password Akun Saya, (2) Kartu Master Kategori & Pemeliharaan Data.
      */
     private JPanel buatPanelKananPengaturan() {
-        JPanel rightStack = new JPanel(new BorderLayout(0, 16));
+        JPanel rightStack = new JPanel(new BorderLayout(0, 14));
         rightStack.setOpaque(false);
 
-        // 1. Kartu Atas: Form Ganti Password Login Cepat (Akun Aktif)
-        JPanel passCard = UIStyle.createCardPanel(16, 20, 16, 20);
+        // 1. Kartu Atas: Ubah Password Akun Saya
+        JPanel passCard = UIStyle.createCardPanel(16, 18, 16, 18);
         passCard.setLayout(new BorderLayout(10, 10));
 
-        JPanel passHeader = new JPanel(new BorderLayout());
+        JPanel passHeader = new JPanel(new GridLayout(2, 1, 0, 2));
         passHeader.setOpaque(false);
-        JLabel lblPassTitle = new JLabel("Ganti Password Login Cepat (Akun Saya)");
+        JLabel lblPassTitle = new JLabel("Ubah Password Login Saya");
         lblPassTitle.setFont(UIStyle.FONT_SUBTITLE);
-        lblPassTitle.setForeground(UIStyle.PRIMARY_GREEN);
+        lblPassTitle.setForeground(UIStyle.TEXT_DARK);
 
-        lblInfoAkunSaya = new JLabel("Akun Aktif: " + penggunaAktif.getUsername() + " (" + penggunaAktif.getNama() + ")");
-        lblInfoAkunSaya.setFont(UIStyle.FONT_SMALL_BOLD);
-        lblInfoAkunSaya.setForeground(UIStyle.TEXT_MUTED);
+        lblSubAkunSaya = new JLabel("Perbarui password untuk akun @" + penggunaAktif.getUsername());
+        lblSubAkunSaya.setFont(UIStyle.FONT_SMALL);
+        lblSubAkunSaya.setForeground(UIStyle.TEXT_MUTED);
 
-        passHeader.add(lblPassTitle, BorderLayout.NORTH);
-        passHeader.add(lblInfoAkunSaya, BorderLayout.SOUTH);
+        passHeader.add(lblPassTitle);
+        passHeader.add(lblSubAkunSaya);
         passCard.add(passHeader, BorderLayout.NORTH);
 
         JPanel formGrid = new JPanel(new GridBagLayout());
         formGrid.setOpaque(false);
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(4, 4, 4, 8);
+        gbc.insets = new Insets(4, 0, 4, 10);
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
 
-        // Password Lama
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.weightx = 0.0;
-        JLabel lblLama = new JLabel("Password Saat Ini *");
-        lblLama.setFont(UIStyle.FONT_BOLD);
+        JLabel lblLama = new JLabel("Password Saat Ini");
+        lblLama.setFont(UIStyle.FONT_SMALL_BOLD);
+        lblLama.setForeground(UIStyle.TEXT_DARK);
         formGrid.add(lblLama, gbc);
 
         gbc.gridx = 1;
         gbc.weightx = 1.0;
+        gbc.insets = new Insets(4, 0, 4, 0);
         txtPassLama = new JPasswordField();
         UIStyle.styleTextField(txtPassLama);
         defaultEchoChar = txtPassLama.getEchoChar();
         formGrid.add(txtPassLama, gbc);
 
-        // Password Baru
         gbc.gridx = 0;
         gbc.gridy = 1;
         gbc.weightx = 0.0;
-        JLabel lblBaru = new JLabel("Password Baru *");
-        lblBaru.setFont(UIStyle.FONT_BOLD);
+        gbc.insets = new Insets(4, 0, 4, 10);
+        JLabel lblBaru = new JLabel("Password Baru");
+        lblBaru.setFont(UIStyle.FONT_SMALL_BOLD);
+        lblBaru.setForeground(UIStyle.TEXT_DARK);
         formGrid.add(lblBaru, gbc);
 
         gbc.gridx = 1;
         gbc.weightx = 1.0;
+        gbc.insets = new Insets(4, 0, 4, 0);
         txtPassBaru = new JPasswordField();
         UIStyle.styleTextField(txtPassBaru);
         txtPassBaru.setToolTipText("Minimal 4 karakter");
         formGrid.add(txtPassBaru, gbc);
 
-        // Konfirmasi Password Baru
         gbc.gridx = 0;
         gbc.gridy = 2;
         gbc.weightx = 0.0;
-        JLabel lblKonf = new JLabel("Ulangi Password Baru *");
-        lblKonf.setFont(UIStyle.FONT_BOLD);
+        gbc.insets = new Insets(4, 0, 4, 10);
+        JLabel lblKonf = new JLabel("Konfirmasi Password");
+        lblKonf.setFont(UIStyle.FONT_SMALL_BOLD);
+        lblKonf.setForeground(UIStyle.TEXT_DARK);
         formGrid.add(lblKonf, gbc);
 
         gbc.gridx = 1;
         gbc.weightx = 1.0;
+        gbc.insets = new Insets(4, 0, 4, 0);
         txtPassKonfirmasi = new JPasswordField();
         UIStyle.styleTextField(txtPassKonfirmasi);
         formGrid.add(txtPassKonfirmasi, gbc);
 
-        // Checkbox Tampilkan Password
-        gbc.gridx = 1;
-        gbc.gridy = 3;
-        chkLihatPassword = new JCheckBox("Tampilkan karakter password");
+        passCard.add(formGrid, BorderLayout.CENTER);
+
+        // Baris Checkbox & Tombol Simpan
+        JPanel passFooter = new JPanel(new BorderLayout());
+        passFooter.setOpaque(false);
+
+        chkLihatPassword = new JCheckBox("Tampilkan password");
         chkLihatPassword.setOpaque(false);
         chkLihatPassword.setFont(UIStyle.FONT_SMALL);
         chkLihatPassword.setForeground(UIStyle.TEXT_MUTED);
@@ -336,15 +313,12 @@ public class adminpanel extends JPanel {
                 txtPassKonfirmasi.setEchoChar(echo);
             }
         });
-        formGrid.add(chkLihatPassword, gbc);
+        passFooter.add(chkLihatPassword, BorderLayout.WEST);
 
-        passCard.add(formGrid, BorderLayout.CENTER);
-
-        JPanel passBtnRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        passBtnRow.setOpaque(false);
-
-        JButton btnSimpanPassSaya = UIStyle.createPrimaryButton("Simpan Password Baru");
+        JPanel passBtns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        passBtns.setOpaque(false);
         JButton btnResetFormPass = UIStyle.createSecondaryButton("Bersihkan");
+        JButton btnSimpanPassSaya = UIStyle.createPrimaryButton("Simpan Password");
 
         btnSimpanPassSaya.addActionListener(new ActionListener() {
             @Override
@@ -360,20 +334,60 @@ public class adminpanel extends JPanel {
             }
         });
 
-        passBtnRow.add(btnSimpanPassSaya);
-        passBtnRow.add(btnResetFormPass);
-        passCard.add(passBtnRow, BorderLayout.SOUTH);
+        passBtns.add(btnResetFormPass);
+        passBtns.add(btnSimpanPassSaya);
+        passFooter.add(passBtns, BorderLayout.EAST);
 
+        passCard.add(passFooter, BorderLayout.SOUTH);
         rightStack.add(passCard, BorderLayout.NORTH);
 
         // 2. Kartu Bawah: Master Kategori Makanan & Pemeliharaan Database
-        JPanel masterCard = UIStyle.createCardPanel(16, 20, 16, 20);
+        JPanel masterCard = UIStyle.createCardPanel(16, 18, 16, 18);
         masterCard.setLayout(new BorderLayout(10, 10));
 
-        JLabel lblMasterTitle = new JLabel("Master Kategori Makanan & Pemeliharaan Database");
+        JPanel katHeader = new JPanel(new BorderLayout(8, 0));
+        katHeader.setOpaque(false);
+
+        JLabel lblMasterTitle = new JLabel("Kategori Makanan");
         lblMasterTitle.setFont(UIStyle.FONT_SUBTITLE);
         lblMasterTitle.setForeground(UIStyle.TEXT_DARK);
-        masterCard.add(lblMasterTitle, BorderLayout.NORTH);
+        katHeader.add(lblMasterTitle, BorderLayout.WEST);
+
+        JPanel katActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        katActions.setOpaque(false);
+        JButton btnTambahKat = UIStyle.createSecondaryButton("+ Tambah");
+        JButton btnEditKat = UIStyle.createSecondaryButton("Ubah");
+        JButton btnHapusKat = UIStyle.createSecondaryButton("Hapus");
+
+        btnTambahKat.setFont(UIStyle.FONT_SMALL_BOLD);
+        btnEditKat.setFont(UIStyle.FONT_SMALL_BOLD);
+        btnHapusKat.setFont(UIStyle.FONT_SMALL_BOLD);
+
+        btnTambahKat.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                tambahKategoriBaru();
+            }
+        });
+        btnEditKat.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                ubahKategoriTerpilih();
+            }
+        });
+        btnHapusKat.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                hapusKategoriTerpilih();
+            }
+        });
+
+        katActions.add(btnTambahKat);
+        katActions.add(btnEditKat);
+        katActions.add(btnHapusKat);
+        katHeader.add(katActions, BorderLayout.EAST);
+
+        masterCard.add(katHeader, BorderLayout.NORTH);
 
         String[] colKat = {"ID", "Nama Kategori", "Catatan Terkait"};
         modelKategori = new DefaultTableModel(colKat, 0) {
@@ -385,53 +399,31 @@ public class adminpanel extends JPanel {
 
         tblKategori = new JTable(modelKategori);
         UIStyle.styleTable(tblKategori);
-        tblKategori.getColumnModel().getColumn(0).setMaxWidth(50);
+        tblKategori.getColumnModel().getColumn(0).setMaxWidth(48);
 
         JScrollPane scrollKat = new JScrollPane(tblKategori);
         scrollKat.setBorder(BorderFactory.createLineBorder(UIStyle.BORDER_LIGHT));
         masterCard.add(scrollKat, BorderLayout.CENTER);
 
-        // Tombol Kategori & Pemeliharaan Database
-        JPanel bottomMaster = new JPanel(new GridLayout(2, 1, 6, 6));
-        bottomMaster.setOpaque(false);
+        // Baris Bawah: Pemeliharaan Database
+        JPanel dbFooter = new JPanel(new BorderLayout(8, 0));
+        dbFooter.setOpaque(false);
+        dbFooter.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, UIStyle.BORDER_LIGHT),
+                BorderFactory.createEmptyBorder(10, 0, 0, 0)
+        ));
 
-        JPanel katBtnRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
-        katBtnRow.setOpaque(false);
+        JLabel lblDbInfo = new JLabel("Data Catatan:");
+        lblDbInfo.setFont(UIStyle.FONT_SMALL_BOLD);
+        lblDbInfo.setForeground(UIStyle.TEXT_MUTED);
+        dbFooter.add(lblDbInfo, BorderLayout.WEST);
 
-        JButton btnTambahKat = UIStyle.createPrimaryButton("+ Kategori");
-        JButton btnEditKat = UIStyle.createSecondaryButton("Ubah Nama");
-        JButton btnHapusKat = UIStyle.createSecondaryButton("Hapus Kategori");
-
-        btnTambahKat.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                tambahKategoriBaru();
-            }
-        });
-
-        btnEditKat.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                ubahKategoriTerpilih();
-            }
-        });
-
-        btnHapusKat.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                hapusKategoriTerpilih();
-            }
-        });
-
-        katBtnRow.add(btnTambahKat);
-        katBtnRow.add(btnEditKat);
-        katBtnRow.add(btnHapusKat);
-
-        JPanel dbBtnRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
-        dbBtnRow.setOpaque(false);
-
-        JButton btnSeedContoh = UIStyle.createSecondaryButton("Reset Data Contoh (7 Hari)");
-        JButton btnKosongkanCatatan = UIStyle.createDangerButton("Kosongkan Semua Catatan");
+        JPanel dbBtns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        dbBtns.setOpaque(false);
+        JButton btnSeedContoh = UIStyle.createSecondaryButton("Muat Ulang Data Contoh");
+        JButton btnKosongkanCatatan = UIStyle.createDangerButton("Kosongkan Catatan");
+        btnSeedContoh.setFont(UIStyle.FONT_SMALL_BOLD);
+        btnKosongkanCatatan.setFont(UIStyle.FONT_SMALL_BOLD);
 
         btnSeedContoh.addActionListener(new ActionListener() {
             @Override
@@ -447,23 +439,20 @@ public class adminpanel extends JPanel {
             }
         });
 
-        dbBtnRow.add(btnSeedContoh);
-        dbBtnRow.add(btnKosongkanCatatan);
+        dbBtns.add(btnSeedContoh);
+        dbBtns.add(btnKosongkanCatatan);
+        dbFooter.add(dbBtns, BorderLayout.EAST);
 
-        bottomMaster.add(katBtnRow);
-        bottomMaster.add(dbBtnRow);
-
-        masterCard.add(bottomMaster, BorderLayout.SOUTH);
+        masterCard.add(dbFooter, BorderLayout.SOUTH);
         rightStack.add(masterCard, BorderLayout.CENTER);
 
         return rightStack;
     }
 
     /**
-     * Memuat seluruh data pengguna, kategori, dan statistik sistem ke dalam Panel Admin.
+     * Memuat seluruh data pengguna, kategori, dan ringkasan sistem ke dalam Panel Admin.
      */
     public final void muatDataAdmin() {
-        // 1. Muat Daftar Pengguna
         this.daftarPengguna = authService.ambilSemuaPengguna();
         modelPengguna.setRowCount(0);
 
@@ -490,11 +479,10 @@ public class adminpanel extends JPanel {
                 p.getUsername(),
                 p.getNama(),
                 p.getRole(),
-                sedangAktif ? "\u25CF Sedang Login" : "Terdaftar"
+                sedangAktif ? "Aktif (Anda)" : "Terdaftar"
             });
         }
 
-        // 2. Muat Daftar Kategori
         this.daftarKategori = makananService.ambilSemuaKategori();
         modelKategori.setRowCount(0);
         for (int i = 0; i < daftarKategori.size(); i++) {
@@ -507,22 +495,18 @@ public class adminpanel extends JPanel {
             });
         }
 
-        // 3. Perbarui Kartu KPI
-        lblKpiTotalUser.setText(daftarPengguna.size() + " Akun");
-        lblKpiSubTotalUser.setText(jmlPengelola + " Pengelola | " + jmlPetugas + " Petugas");
-
-        lblKpiSesiAktif.setText(penggunaAktif.getUsername());
-        lblKpiSubSesiAktif.setText(penggunaAktif.getNama() + " (" + penggunaAktif.getRole() + ")");
-        lblInfoAkunSaya.setText("Akun Aktif: " + penggunaAktif.getUsername() + " \u2014 " + penggunaAktif.getNama());
-
-        lblKpiTotalKategori.setText(daftarKategori.size() + " Kategori");
-        lblKpiSubTotalKategori.setText("Digunakan pada form & analisis");
-
         ArrayList<CatatanSisa> semuaCatatan = makananService.ambilSemuaCatatan();
         File dbFile = new File("pedulipangan.db");
         long ukuranKb = dbFile.exists() ? Math.max(1, dbFile.length() / 1024) : 0;
-        lblKpiStatusDb.setText(semuaCatatan.size() + " Catatan");
-        lblKpiSubStatusDb.setText("SQLite: pedulipangan.db (" + ukuranKb + " KB)");
+
+        lblSesiInfo.setText(String.format("Sesi Aktif: %s (@%s)  \u00B7  Peran: %s",
+                penggunaAktif.getNama(), penggunaAktif.getUsername(), penggunaAktif.getRole()));
+        lblSubAkunSaya.setText("Perbarui password login untuk akun @" + penggunaAktif.getUsername());
+        lblStatistikSistem.setText(String.format(
+                "%d Akun (%d Pengelola, %d Petugas)  \u00B7  %d Kategori  \u00B7  %d Catatan (%d KB)",
+                daftarPengguna.size(), jmlPengelola, jmlPetugas,
+                daftarKategori.size(), semuaCatatan.size(), ukuranKb
+        ));
     }
 
     private Pengguna getPenggunaTerpilih() {
@@ -541,9 +525,6 @@ public class adminpanel extends JPanel {
         return daftarKategori.get(row);
     }
 
-    /**
-     * Menyimpan perubahan password akun yang sedang login melalui form cepat di sebelah kanan.
-     */
     private void simpanPasswordAkunSendiri() {
         String passLama = new String(txtPassLama.getPassword());
         String passBaru = new String(txtPassBaru.getPassword());
@@ -551,7 +532,7 @@ public class adminpanel extends JPanel {
 
         if (passLama.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                    "Masukkan password saat ini untuk verifikasi keamanan!",
+                    "Masukkan password saat ini untuk verifikasi.",
                     "Validasi Password", JOptionPane.WARNING_MESSAGE);
             txtPassLama.requestFocusInWindow();
             return;
@@ -566,7 +547,7 @@ public class adminpanel extends JPanel {
 
         if (!passBaru.equals(passKonf)) {
             JOptionPane.showMessageDialog(this,
-                    "Konfirmasi password baru tidak sama dengan password baru!",
+                    "Konfirmasi password baru tidak cocok.",
                     "Konfirmasi Tidak Cocok", JOptionPane.WARNING_MESSAGE);
             txtPassKonfirmasi.requestFocusInWindow();
             return;
@@ -579,12 +560,11 @@ public class adminpanel extends JPanel {
         if (berhasil) {
             bersihkanFormPasswordSendiri();
             JOptionPane.showMessageDialog(this,
-                    "Password login untuk akun '" + penggunaAktif.getUsername() + "' berhasil diperbarui!\n"
-                    + "Silakan gunakan password baru ini pada saat login berikutnya.",
-                    "Password Berhasil Diubah", JOptionPane.INFORMATION_MESSAGE);
+                    "Password untuk akun '" + penggunaAktif.getUsername() + "' berhasil diperbarui.",
+                    "Password Diperbarui", JOptionPane.INFORMATION_MESSAGE);
         } else {
             JOptionPane.showMessageDialog(this,
-                    "Password saat ini tidak sesuai! Periksa kembali password lama Anda.",
+                    "Password saat ini tidak sesuai.",
                     "Verifikasi Gagal", JOptionPane.ERROR_MESSAGE);
             txtPassLama.requestFocusInWindow();
         }
@@ -600,13 +580,10 @@ public class adminpanel extends JPanel {
         txtPassKonfirmasi.setEchoChar(defaultEchoChar);
     }
 
-    /**
-     * Menampilkan dialog untuk menambahkan akun pengguna baru (khusus PENGELOLA).
-     */
     private void tampilkanDialogTambahPengguna() {
         if (!penggunaAktif.isPengelola()) {
             JOptionPane.showMessageDialog(this,
-                    "Hanya akun dengan role PENGELOLA (Admin) yang dapat menambahkan akun baru.",
+                    "Hanya akun PENGELOLA yang dapat menambahkan akun baru.",
                     "Akses Dibatasi", JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -628,20 +605,20 @@ public class adminpanel extends JPanel {
         });
 
         JPanel panel = new JPanel(new GridLayout(0, 1, 4, 4));
-        panel.add(new JLabel("Username Login (tanpa spasi, min. 3 karakter):"));
+        panel.add(new JLabel("Username (tanpa spasi, min. 3 karakter):"));
         panel.add(txtUser);
-        panel.add(new JLabel("Nama Lengkap & Jabatan:"));
+        panel.add(new JLabel("Nama Lengkap:"));
         panel.add(txtNama);
-        panel.add(new JLabel("Role / Hak Akses:"));
+        panel.add(new JLabel("Peran:"));
         panel.add(cmbRole);
         panel.add(new JLabel("Password Awal (min. 4 karakter):"));
         panel.add(txtPass1);
-        panel.add(new JLabel("Konfirmasi Password Awal:"));
+        panel.add(new JLabel("Konfirmasi Password:"));
         panel.add(txtPass2);
         panel.add(chkShow);
 
         int res = JOptionPane.showConfirmDialog(
-                this, panel, "Tambah Akun Pengguna Baru",
+                this, panel, "Tambah Akun Pengguna",
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE
         );
         if (res != JOptionPane.OK_OPTION) {
@@ -661,7 +638,7 @@ public class adminpanel extends JPanel {
         }
         if (authService.isUsernameSudahAda(username, -1)) {
             JOptionPane.showMessageDialog(this,
-                    "Username '" + username + "' sudah digunakan oleh akun lain!",
+                    "Username '" + username + "' sudah terdaftar.",
                     "Username Duplikat", JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -672,7 +649,7 @@ public class adminpanel extends JPanel {
         }
         if (!pass1.equals(pass2)) {
             JOptionPane.showMessageDialog(this,
-                    "Konfirmasi password tidak cocok!",
+                    "Konfirmasi password tidak cocok.",
                     "Validasi Password", JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -683,24 +660,21 @@ public class adminpanel extends JPanel {
                 onDataChangedCallback.run();
             }
             JOptionPane.showMessageDialog(this,
-                    "Akun baru '" + username + "' (" + role + ") berhasil ditambahkan!",
-                    "Sukses", JOptionPane.INFORMATION_MESSAGE);
+                    "Akun '" + username + "' berhasil ditambahkan.",
+                    "Berhasil", JOptionPane.INFORMATION_MESSAGE);
         } else {
             JOptionPane.showMessageDialog(this,
-                    "Gagal menambahkan akun pengguna ke database.",
+                    "Gagal menambahkan akun pengguna.",
                     "Kesalahan", JOptionPane.ERROR_MESSAGE);
         }
     }
 
-    /**
-     * Menampilkan dialog untuk mengatur atau me-reset password login pengguna terpilih di tabel.
-     */
     private void tampilkanDialogAturPassword() {
         Pengguna target = getPenggunaTerpilih();
         if (target == null) {
             JOptionPane.showMessageDialog(this,
-                    "Pilih satu akun pengguna pada tabel di atas terlebih dahulu untuk diatur password-nya.",
-                    "Pilih Akun Pengguna", JOptionPane.WARNING_MESSAGE);
+                    "Pilih satu baris akun pada tabel terlebih dahulu.",
+                    "Pilih Akun", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -715,7 +689,7 @@ public class adminpanel extends JPanel {
         JPasswordField txtPassBaruDialog = new JPasswordField(18);
         JPasswordField txtPassKonfDialog = new JPasswordField(18);
         final char echoDef = txtPassBaruDialog.getEchoChar();
-        final JCheckBox chkShow = new JCheckBox("Tampilkan karakter password");
+        final JCheckBox chkShow = new JCheckBox("Tampilkan password");
         chkShow.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -726,19 +700,18 @@ public class adminpanel extends JPanel {
         });
 
         JPanel panel = new JPanel(new GridLayout(0, 1, 4, 4));
-        JLabel lblTargetInfo = new JLabel("Target Akun: " + target.getUsername() + " (" + target.getNama() + ")");
+        JLabel lblTargetInfo = new JLabel("Akun: " + target.getUsername() + " (" + target.getNama() + ")");
         lblTargetInfo.setFont(UIStyle.FONT_BOLD);
-        lblTargetInfo.setForeground(UIStyle.PRIMARY_GREEN);
         panel.add(lblTargetInfo);
-        panel.add(new JLabel("Masukkan Password Login Baru (min. 4 karakter):"));
+        panel.add(new JLabel("Password Baru (min. 4 karakter):"));
         panel.add(txtPassBaruDialog);
-        panel.add(new JLabel("Konfirmasi Password Login Baru:"));
+        panel.add(new JLabel("Konfirmasi Password Baru:"));
         panel.add(txtPassKonfDialog);
         panel.add(chkShow);
 
         int res = JOptionPane.showConfirmDialog(
                 this, panel,
-                "Atur / Reset Password Login: " + target.getUsername(),
+                "Atur Password Login — " + target.getUsername(),
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE
         );
         if (res != JOptionPane.OK_OPTION) {
@@ -755,38 +728,35 @@ public class adminpanel extends JPanel {
         }
         if (!p1.equals(p2)) {
             JOptionPane.showMessageDialog(this,
-                    "Konfirmasi password baru tidak cocok!",
+                    "Konfirmasi password baru tidak cocok.",
                     "Validasi Password", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         if (authService.ubahPasswordPengguna(target.getId(), p1)) {
             JOptionPane.showMessageDialog(this,
-                    "Password login untuk akun '" + target.getUsername() + "' berhasil diperbarui!",
-                    "Password Diperbarui", JOptionPane.INFORMATION_MESSAGE);
+                    "Password akun '" + target.getUsername() + "' berhasil diperbarui.",
+                    "Berhasil", JOptionPane.INFORMATION_MESSAGE);
         } else {
             JOptionPane.showMessageDialog(this,
-                    "Gagal memperbarui password pengguna di database.",
+                    "Gagal memperbarui password pengguna.",
                     "Kesalahan", JOptionPane.ERROR_MESSAGE);
         }
     }
 
-    /**
-     * Menampilkan dialog untuk mengedit username, nama lengkap, dan role pengguna terpilih.
-     */
     private void tampilkanDialogEditPengguna() {
         Pengguna target = getPenggunaTerpilih();
         if (target == null) {
             JOptionPane.showMessageDialog(this,
-                    "Pilih satu akun pengguna pada tabel terlebih dahulu untuk diedit.",
-                    "Pilih Akun Pengguna", JOptionPane.WARNING_MESSAGE);
+                    "Pilih satu baris akun pada tabel terlebih dahulu.",
+                    "Pilih Akun", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         boolean akunSendiri = (target.getId() == penggunaAktif.getId());
         if (!penggunaAktif.isPengelola() && !akunSendiri) {
             JOptionPane.showMessageDialog(this,
-                    "Hanya akun PENGELOLA yang dapat mengubah profil pengguna lain.",
+                    "Hanya akun PENGELOLA yang dapat mengedit profil pengguna lain.",
                     "Akses Dibatasi", JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -800,16 +770,16 @@ public class adminpanel extends JPanel {
         }
 
         JPanel panel = new JPanel(new GridLayout(0, 1, 4, 4));
-        panel.add(new JLabel("Username Login:"));
+        panel.add(new JLabel("Username:"));
         panel.add(txtUser);
-        panel.add(new JLabel("Nama Lengkap & Jabatan:"));
+        panel.add(new JLabel("Nama Lengkap:"));
         panel.add(txtNama);
-        panel.add(new JLabel("Role / Hak Akses:"));
+        panel.add(new JLabel("Peran:"));
         panel.add(cmbRole);
 
         int res = JOptionPane.showConfirmDialog(
                 this, panel,
-                "Edit Profil Pengguna #" + target.getId(),
+                "Edit Profil Pengguna — " + target.getUsername(),
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE
         );
         if (res != JOptionPane.OK_OPTION) {
@@ -827,13 +797,13 @@ public class adminpanel extends JPanel {
         }
         if (authService.isUsernameSudahAda(usernameBaru, target.getId())) {
             JOptionPane.showMessageDialog(this,
-                    "Username '" + usernameBaru + "' sudah digunakan oleh akun lain!",
+                    "Username '" + usernameBaru + "' sudah digunakan akun lain.",
                     "Username Duplikat", JOptionPane.WARNING_MESSAGE);
             return;
         }
         if (target.isPengelola() && "PETUGAS".equalsIgnoreCase(roleBaru) && authService.hitungJumlahPengelola() <= 1) {
             JOptionPane.showMessageDialog(this,
-                    "Tidak dapat mengubah role satu-satunya akun PENGELOLA menjadi PETUGAS!",
+                    "Tidak dapat menurunkan peran satu-satunya akun PENGELOLA.",
                     "Proteksi Admin", JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -849,8 +819,8 @@ public class adminpanel extends JPanel {
                 onDataChangedCallback.run();
             }
             JOptionPane.showMessageDialog(this,
-                    "Profil pengguna '" + usernameBaru + "' berhasil diperbarui.",
-                    "Sukses", JOptionPane.INFORMATION_MESSAGE);
+                    "Profil pengguna berhasil diperbarui.",
+                    "Berhasil", JOptionPane.INFORMATION_MESSAGE);
         } else {
             JOptionPane.showMessageDialog(this,
                     "Gagal memperbarui profil pengguna.",
@@ -858,13 +828,10 @@ public class adminpanel extends JPanel {
         }
     }
 
-    /**
-     * Menghapus akun pengguna terpilih dengan proteksi akun aktif dan akun pengelola terakhir.
-     */
     private void hapusPenggunaTerpilih() {
         if (!penggunaAktif.isPengelola()) {
             JOptionPane.showMessageDialog(this,
-                    "Hanya akun dengan role PENGELOLA yang dapat menghapus akun pengguna.",
+                    "Hanya akun PENGELOLA yang dapat menghapus akun pengguna.",
                     "Akses Dibatasi", JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -872,29 +839,28 @@ public class adminpanel extends JPanel {
         Pengguna target = getPenggunaTerpilih();
         if (target == null) {
             JOptionPane.showMessageDialog(this,
-                    "Pilih satu akun pengguna pada tabel terlebih dahulu untuk dihapus.",
-                    "Pilih Akun Pengguna", JOptionPane.WARNING_MESSAGE);
+                    "Pilih satu baris akun pada tabel terlebih dahulu.",
+                    "Pilih Akun", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         if (target.getId() == penggunaAktif.getId()) {
             JOptionPane.showMessageDialog(this,
-                    "Anda tidak dapat menghapus akun yang sedang Anda gunakan untuk login saat ini!",
+                    "Akun yang sedang aktif login tidak dapat dihapus.",
                     "Proteksi Sesi Aktif", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         if (target.isPengelola() && authService.hitungJumlahPengelola() <= 1) {
             JOptionPane.showMessageDialog(this,
-                    "Tidak dapat menghapus satu-satunya akun PENGELOLA pada sistem!",
+                    "Tidak dapat menghapus satu-satunya akun PENGELOLA.",
                     "Proteksi Admin", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         int jawab = JOptionPane.showConfirmDialog(
                 this,
-                String.format("Apakah Anda yakin ingin menghapus akun '%s' (%s)?",
-                        target.getUsername(), target.getNama()),
+                String.format("Hapus akun '%s' (%s)?", target.getUsername(), target.getNama()),
                 "Konfirmasi Hapus Akun",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE
@@ -907,31 +873,24 @@ public class adminpanel extends JPanel {
                     onDataChangedCallback.run();
                 }
                 JOptionPane.showMessageDialog(this,
-                        "Akun pengguna '" + target.getUsername() + "' berhasil dihapus.",
+                        "Akun '" + target.getUsername() + "' berhasil dihapus.",
                         "Terhapus", JOptionPane.INFORMATION_MESSAGE);
-            } else {
-                JOptionPane.showMessageDialog(this,
-                        "Gagal menghapus akun pengguna.",
-                        "Kesalahan", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
 
-    /**
-     * Menambahkan kategori makanan baru ke tabel kategori.
-     */
     private void tambahKategoriBaru() {
         if (!penggunaAktif.isPengelola()) {
             JOptionPane.showMessageDialog(this,
-                    "Hanya akun PENGELOLA yang dapat menambah master kategori makanan.",
+                    "Hanya akun PENGELOLA yang dapat menambah kategori makanan.",
                     "Akses Dibatasi", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         String namaKat = JOptionPane.showInputDialog(
                 this,
-                "Masukkan nama kategori makanan baru:",
-                "Tambah Master Kategori",
+                "Nama kategori makanan baru:",
+                "Tambah Kategori",
                 JOptionPane.PLAIN_MESSAGE
         );
         if (namaKat == null || namaKat.trim().isEmpty()) {
@@ -943,23 +902,17 @@ public class adminpanel extends JPanel {
             if (onDataChangedCallback != null) {
                 onDataChangedCallback.run();
             }
-            JOptionPane.showMessageDialog(this,
-                    "Kategori '" + namaKat.trim() + "' berhasil ditambahkan.",
-                    "Sukses", JOptionPane.INFORMATION_MESSAGE);
         } else {
             JOptionPane.showMessageDialog(this,
-                    "Gagal menambah kategori (nama kategori mungkin sudah ada).",
+                    "Gagal menambah kategori (nama mungkin sudah terdaftar).",
                     "Gagal", JOptionPane.WARNING_MESSAGE);
         }
     }
 
-    /**
-     * Mengubah nama kategori makanan yang dipilih pada tabel kategori.
-     */
     private void ubahKategoriTerpilih() {
         if (!penggunaAktif.isPengelola()) {
             JOptionPane.showMessageDialog(this,
-                    "Hanya akun PENGELOLA yang dapat mengubah master kategori makanan.",
+                    "Hanya akun PENGELOLA yang dapat mengubah kategori makanan.",
                     "Akses Dibatasi", JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -967,15 +920,15 @@ public class adminpanel extends JPanel {
         Kategori target = getKategoriTerpilih();
         if (target == null) {
             JOptionPane.showMessageDialog(this,
-                    "Pilih satu kategori pada tabel master kategori terlebih dahulu.",
+                    "Pilih satu baris kategori terlebih dahulu.",
                     "Pilih Kategori", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         String namaBaru = (String) JOptionPane.showInputDialog(
                 this,
-                "Masukkan nama baru untuk kategori '" + target.getNamaKategori() + "':",
-                "Ubah Nama Kategori",
+                "Nama baru untuk kategori '" + target.getNamaKategori() + "':",
+                "Ubah Kategori",
                 JOptionPane.PLAIN_MESSAGE,
                 null,
                 null,
@@ -990,23 +943,17 @@ public class adminpanel extends JPanel {
             if (onDataChangedCallback != null) {
                 onDataChangedCallback.run();
             }
-            JOptionPane.showMessageDialog(this,
-                    "Kategori berhasil diperbarui menjadi '" + namaBaru.trim() + "'.",
-                    "Sukses", JOptionPane.INFORMATION_MESSAGE);
         } else {
             JOptionPane.showMessageDialog(this,
-                    "Gagal memperbarui nama kategori.",
+                    "Gagal memperbarui kategori.",
                     "Gagal", JOptionPane.ERROR_MESSAGE);
         }
     }
 
-    /**
-     * Menghapus kategori makanan terpilih apabila belum digunakan oleh catatan sisa.
-     */
     private void hapusKategoriTerpilih() {
         if (!penggunaAktif.isPengelola()) {
             JOptionPane.showMessageDialog(this,
-                    "Hanya akun PENGELOLA yang dapat menghapus master kategori makanan.",
+                    "Hanya akun PENGELOLA yang dapat menghapus kategori makanan.",
                     "Akses Dibatasi", JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -1014,7 +961,7 @@ public class adminpanel extends JPanel {
         Kategori target = getKategoriTerpilih();
         if (target == null) {
             JOptionPane.showMessageDialog(this,
-                    "Pilih satu kategori pada tabel master kategori terlebih dahulu.",
+                    "Pilih satu baris kategori terlebih dahulu.",
                     "Pilih Kategori", JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -1022,16 +969,15 @@ public class adminpanel extends JPanel {
         int dipakai = makananService.hitungCatatanPerKategori(target.getId());
         if (dipakai > 0) {
             JOptionPane.showMessageDialog(this,
-                    "Kategori '" + target.getNamaKategori() + "' sedang digunakan oleh " + dipakai + " catatan sisa.\n"
-                    + "Kategori yang memiliki catatan tidak dapat dihapus demi menjaga integritas data.",
-                    "Kategori Sedang Digunakan", JOptionPane.WARNING_MESSAGE);
+                    "Kategori '" + target.getNamaKategori() + "' digunakan oleh " + dipakai + " catatan dan tidak dapat dihapus.",
+                    "Kategori Digunakan", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         int jawab = JOptionPane.showConfirmDialog(
                 this,
                 "Hapus kategori '" + target.getNamaKategori() + "'?",
-                "Konfirmasi Hapus Kategori",
+                "Konfirmasi Hapus",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE
         );
@@ -1041,30 +987,22 @@ public class adminpanel extends JPanel {
                 if (onDataChangedCallback != null) {
                     onDataChangedCallback.run();
                 }
-                JOptionPane.showMessageDialog(this,
-                        "Kategori '" + target.getNamaKategori() + "' berhasil dihapus.",
-                        "Terhapus", JOptionPane.INFORMATION_MESSAGE);
             }
         }
     }
 
-    /**
-     * Mengisi ulang 22 catatan contoh selama 7 hari terakhir (fitur pemeliharaan database).
-     */
     private void prosesIsiUlangDataContoh() {
         if (!penggunaAktif.isPengelola()) {
             JOptionPane.showMessageDialog(this,
-                    "Hanya akun PENGELOLA yang dapat melakukan reset data contoh.",
+                    "Hanya akun PENGELOLA yang dapat memuat ulang data contoh.",
                     "Akses Dibatasi", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         int jawab = JOptionPane.showConfirmDialog(
                 this,
-                "Tindakan ini akan mengganti seluruh catatan sisa makanan saat ini\n"
-                + "dengan 22 data contoh standar selama 7 hari terakhir.\n\n"
-                + "Lanjutkan reset data contoh?",
-                "Konfirmasi Reset Data Contoh",
+                "Ganti seluruh catatan saat ini dengan 22 catatan contoh (7 hari terakhir)?",
+                "Muat Ulang Data Contoh",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.QUESTION_MESSAGE
         );
@@ -1074,28 +1012,21 @@ public class adminpanel extends JPanel {
                 if (onDataChangedCallback != null) {
                     onDataChangedCallback.run();
                 }
-                JOptionPane.showMessageDialog(this,
-                        "Data contoh 7 hari terakhir berhasil dimuat ulang ke database.",
-                        "Reset Berhasil", JOptionPane.INFORMATION_MESSAGE);
             }
         }
     }
 
-    /**
-     * Mengosongkan seluruh catatan sisa makanan di database setelah konfirmasi ganda.
-     */
     private void prosesKosongkanSemuaCatatan() {
         if (!penggunaAktif.isPengelola()) {
             JOptionPane.showMessageDialog(this,
-                    "Hanya akun PENGELOLA yang dapat mengosongkan seluruh catatan database.",
+                    "Hanya akun PENGELOLA yang dapat mengosongkan catatan database.",
                     "Akses Dibatasi", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         int jawab = JOptionPane.showConfirmDialog(
                 this,
-                "PERINGATAN: Seluruh data catatan sisa makanan akan dihapus permanen!\n"
-                + "Apakah Anda yakin ingin mengosongkan seluruh catatan?",
+                "Hapus seluruh catatan sisa makanan dari database?",
                 "Konfirmasi Kosongkan Catatan",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE
@@ -1106,9 +1037,6 @@ public class adminpanel extends JPanel {
                 if (onDataChangedCallback != null) {
                     onDataChangedCallback.run();
                 }
-                JOptionPane.showMessageDialog(this,
-                        "Seluruh catatan sisa makanan berhasil dikosongkan.",
-                        "Database Dikosongkan", JOptionPane.INFORMATION_MESSAGE);
             }
         }
     }

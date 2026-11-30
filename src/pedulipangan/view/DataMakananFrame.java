@@ -111,9 +111,9 @@ public class DataMakananFrame extends JPanel {
         txtTanggalSampai.setToolTipText("Format YYYY-MM-DD (Kosongkan jika tanpa batas akhir)");
         row2.add(txtTanggalSampai);
 
-        JButton btnCari = UIStyle.createPrimaryButton("Terapkan Filter / Cari");
-        JButton btnReset = UIStyle.createSecondaryButton("Reset Filter");
-        JButton btnCariId = UIStyle.createSecondaryButton("Cari ID (Binary Search)");
+        JButton btnCari = UIStyle.createPrimaryButton("Terapkan Filter");
+        JButton btnReset = UIStyle.createSecondaryButton("Reset");
+        JButton btnCariId = UIStyle.createSecondaryButton("Cari ID...");
 
         btnCari.addActionListener(new ActionListener() {
             @Override
@@ -180,9 +180,9 @@ public class DataMakananFrame extends JPanel {
         JPanel crudButtons = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         crudButtons.setOpaque(false);
 
-        JButton btnTambah = UIStyle.createPrimaryButton("+ Tambah Data");
-        JButton btnEdit = UIStyle.createSecondaryButton("Edit Data Terpilih");
-        JButton btnHapus = UIStyle.createDangerButton("Hapus Data Terpilih");
+        JButton btnTambah = UIStyle.createPrimaryButton("+ Tambah Catatan");
+        JButton btnEdit = UIStyle.createSecondaryButton("Edit...");
+        JButton btnHapus = UIStyle.createDangerButton("Hapus");
 
         btnTambah.addActionListener(new ActionListener() {
             @Override

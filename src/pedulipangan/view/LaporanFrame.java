@@ -125,9 +125,9 @@ public class LaporanFrame extends JPanel {
         txtAreaLaporan = new JTextArea();
         txtAreaLaporan.setFont(UIStyle.FONT_MONO);
         txtAreaLaporan.setEditable(false);
-        txtAreaLaporan.setBackground(new Color(250, 252, 250));
+        txtAreaLaporan.setBackground(UIStyle.ColorBG_NEUTRAL);
         txtAreaLaporan.setForeground(UIStyle.TEXT_DARK);
-        txtAreaLaporan.setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
+        txtAreaLaporan.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
 
         JScrollPane scrollPane = new JScrollPane(txtAreaLaporan);
         scrollPane.setBorder(BorderFactory.createLineBorder(UIStyle.BORDER_LIGHT));
