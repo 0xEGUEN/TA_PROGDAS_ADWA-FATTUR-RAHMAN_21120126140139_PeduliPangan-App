@@ -18,11 +18,9 @@ public class AuthService {
     private static Pengguna penggunaAktif = null;
 
     /**
+     * [MODUL 4 - Function Non-Void (Mengembalikan Objek Pengguna)]
+     * [MODUL 2 - Pengkondisian If-Else untuk validasi login]
      * Memvalidasi username dan password pengguna terhadap tabel pengguna di SQLite.
-     *
-     * @param username Username yang dimasukkan
-     * @param password Password teks biasa yang dimasukkan
-     * @return Objek Pengguna jika autentikasi berhasil, atau null jika gagal
      */
     public Pengguna login(String username, String password) {
         if (username == null || username.trim().isEmpty()) {
@@ -64,6 +62,7 @@ public class AuthService {
     }
 
     /**
+     * [MODUL 4 - Method Void (Procedure tanpa nilai balik)]
      * Mengakhiri sesi pengguna yang sedang login.
      */
     public void logout() {
@@ -92,6 +91,8 @@ public class AuthService {
     }
 
     /**
+     * [MODUL 3 - Perulangan While untuk membaca ResultSet database SQLite]
+     * [MODUL 8 - Integrasi Database SQLite]
      * Mengambil daftar seluruh akun pengguna dari tabel pengguna.
      */
     public ArrayList<Pengguna> ambilSemuaPengguna() {
@@ -118,6 +119,8 @@ public class AuthService {
     }
 
     /**
+     * [MODUL 2 - Pengkondisian If-Else bertingkat]
+     * [MODUL 4 - Function Non-Void dengan Parameter]
      * Memvalidasi data profil pengguna (username, nama lengkap, dan role).
      *
      * @return Pesan kesalahan jika tidak valid, atau null jika valid.
@@ -335,6 +338,7 @@ public class AuthService {
             return false;
         }
 
+        // [MODUL 3 - Perulangan For-Each] & [MODUL 2 - Pengkondisian If-Else]
         // Pastikan tidak menghapus satu-satunya akun PENGELOLA
         ArrayList<Pengguna> semua = ambilSemuaPengguna();
         Pengguna target = null;

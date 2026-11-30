@@ -1,10 +1,12 @@
 package pedulipangan.model;
 
 /**
+ * [MODUL 5 - OOP I: Class, Object, Constructor & Encapsulation (Setter/Getter)]
  * Model entitas Pengguna aplikasi PeduliPangan (Petugas atau Pengelola Kantin).
  */
 public class Pengguna {
 
+    // [MODUL 1 - Variabel & Tipe Data] & [MODUL 5 - Encapsulation (atribut private)]
     private int id;
     private String username;
     private String passwordHash;
@@ -12,6 +14,7 @@ public class Pengguna {
     private String role;
     private boolean aktif;
 
+    // [MODUL 5 - Constructor Overloading (Default Constructor & Parameterized Constructor)]
     public Pengguna() {
         this.aktif = true;
     }
@@ -26,12 +29,14 @@ public class Pengguna {
     }
 
     /**
+     * [MODUL 4 - Function Non-Void (Mengembalikan boolean)]
      * Memeriksa apakah pengguna memiliki hak akses sebagai Pengelola Kantin.
      */
     public boolean isPengelola() {
         return "PENGELOLA".equalsIgnoreCase(this.role);
     }
 
+    // [MODUL 5 - Encapsulation: Method Getter dan Setter]
     public int getId() {
         return id;
     }

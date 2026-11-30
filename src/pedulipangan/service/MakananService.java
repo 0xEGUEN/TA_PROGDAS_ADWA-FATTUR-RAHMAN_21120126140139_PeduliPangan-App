@@ -18,6 +18,8 @@ import pedulipangan.model.Kategori;
 public class MakananService {
 
     /**
+     * [MODUL 2 - Pengkondisian If-Else]
+     * [MODUL 4 - Function Non-Void]
      * Memvalidasi data catatan sisa makanan menggunakan percabangan if-else.
      *
      * @return Pesan kesalahan jika tidak valid, atau null jika seluruh input valid.
@@ -52,6 +54,7 @@ public class MakananService {
     }
 
     /**
+     * [MODUL 2 - Pengkondisian Switch-Case]
      * Menentukan nama kategori standar menggunakan percabangan switch-case berdasarkan ID.
      */
     public String tentukanNamaKategori(int kategoriId) {

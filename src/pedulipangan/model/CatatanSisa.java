@@ -4,7 +4,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * Model entitas CatatanSisa yang mewarisi (extends) class Makanan.
+ * [MODUL 6 - OOP II: Inheritance (Pewarisan) & Polymorphism (Method Overriding)]
+ * Model entitas CatatanSisa yang mewarisi (extends) superclass Makanan.
  * Menyimpan detail satu transaksi pencatatan sisa makanan di kantin.
  */
 public class CatatanSisa extends Makanan {
@@ -47,6 +48,7 @@ public class CatatanSisa extends Makanan {
         this.waktuInput = LocalDateTime.now();
     }
 
+    // [MODUL 6 - OOP II: Polymorphism (Method Overriding terhadap getRingkasanInfo di Makanan)]
     @Override
     public String getRingkasanInfo() {
         return String.format("#%d | %s | %s (%s) | %.1f gram | Penyebab: %s",

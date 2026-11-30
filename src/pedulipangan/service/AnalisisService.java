@@ -192,11 +192,10 @@ public class AnalisisService {
     }
 
     /**
+     * [MODUL 1 - Array 2 Dimensi (double[][])]
+     * [MODUL 3 - Perulangan For & Nested Loop]
      * Menghasilkan matriks Array 2 Dimensi (double[][]) untuk rekapitulasi berat sisa makanan
      * berdasarkan Kategori (baris) dan Periode Hari (kolom).
-     *
-     * Baris i = indeks kategori pada DatabaseConnection.KATEGORI_DEFAULT (0..4)
-     * Kolom j = hari ke-j dari (tanggalAcuan - (jumlahHari - 1)) s/d tanggalAcuan
      */
     public double[][] buatMatriksRekapKategoriPeriode(ArrayList<CatatanSisa> daftarCatatan,
                                                       LocalDate tanggalAcuan,

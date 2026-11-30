@@ -1,18 +1,21 @@
 package pedulipangan.model;
 
 /**
+ * [MODUL 5 - OOP I: Class, Constructor Overloading & Encapsulation]
+ * [MODUL 6 - OOP II: Superclass untuk Inheritance & Polymorphism]
  * Class dasar (Superclass) yang merepresentasikan entitas Makanan sekaligus
  * dapat digunakan untuk menyimpan rekapitulasi akumulasi sisa makanan per jenis makanan.
- * Menerapkan Encapsulation, Constructor Overloading, dan Inheritance.
  */
 public class Makanan {
 
+    // [MODUL 1 - Variabel & Tipe Data] & [MODUL 5 - Encapsulation (protected untuk subclass)]
     protected String namaMakanan;
     protected int kategoriId;
     protected String namaKategori;
     protected double totalBeratSisa;
     protected int jumlahPencatatan;
 
+    // [MODUL 5 - Constructor Overloading (3 variasi Constructor)]
     public Makanan() {
         this.namaMakanan = "";
         this.kategoriId = 0;

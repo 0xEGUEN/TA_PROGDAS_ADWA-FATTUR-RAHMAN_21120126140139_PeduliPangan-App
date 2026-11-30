@@ -5,8 +5,9 @@ import java.util.ArrayList;
 import pedulipangan.model.CatatanSisa;
 
 /**
+ * [MODUL 7 - Algoritma Searching (Linear Search & Binary Search)]
  * Layanan algoritma pencarian (Searching) catatan sisa makanan
- * berdasarkan nama makanan, kategori, tanggal pencatatan, dan penyebab sisa makanan.
+ * berdasarkan nama makanan, kategori, tanggal pencatatan, penyebab, dan ID.
  */
 public class SearchingService {
 

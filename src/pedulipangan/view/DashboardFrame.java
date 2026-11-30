@@ -208,6 +208,7 @@ public class DashboardFrame extends JFrame {
         sidebar.add(lblNavGroup);
         sidebar.add(Box.createRigidArea(new Dimension(0, 8)));
 
+        // [MODUL 1 - Array 2 Dimensi (String[][])]
         // Daftar Menu Navigasi (Array 2D)
         final String[][] definisiMenu = {
             {"0", "Ringkasan", "DASHBOARD", "Ringkasan Evaluasi", "Statistik pemborosan makanan kantin secara keseluruhan"},
@@ -218,6 +219,7 @@ public class DashboardFrame extends JFrame {
             {"5", "Pengaturan Admin", "ADMIN", "Pengaturan & Akun", "Kelola akun pengguna, password login, dan master kategori"}
         };
 
+        // [MODUL 1 - Array 1 Dimensi] & [MODUL 3 - Perulangan For]
         daftarTombolMenu = new SidebarMenuButton[definisiMenu.length];
         for (int i = 0; i < definisiMenu.length; i++) {
             final int indexMenu = i;
@@ -332,6 +334,7 @@ public class DashboardFrame extends JFrame {
             repaint();
         }
 
+        // [MODUL 6 - OOP II: Polymorphism (Method Overriding paintComponent)]
         @Override
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -364,6 +367,7 @@ public class DashboardFrame extends JFrame {
             g2.dispose();
         }
 
+        // [MODUL 2 - Pengkondisian Switch-Case untuk menggambar ikon vektor berdasarkan indeks menu]
         private void drawMenuIcon(Graphics2D g2, int idx, int x, int y, Color col) {
             g2.setColor(col);
             g2.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));

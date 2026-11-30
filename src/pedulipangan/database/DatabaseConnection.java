@@ -20,12 +20,13 @@ public class DatabaseConnection {
     private static final String DB_FILE = "pedulipangan.db";
     private static String dbUrl = "jdbc:sqlite:" + DB_FILE;
 
-    // Daftar konstanta Array 1D untuk seeding kategori standar
+    // [MODUL 1 - Variabel, Tipe Data & Array 1D]
+    // Daftar konstanta Array 1 Dimensi (String[]) untuk seeding kategori standar
     public static final String[] KATEGORI_DEFAULT = {
         "Nasi", "Lauk", "Sayuran", "Buah", "Lainnya"
     };
 
-    // Daftar konstanta Array 1D untuk pilihan penyebab pemborosan makanan
+    // [MODUL 1 - Array 1D] Daftar konstanta Array 1D untuk pilihan penyebab pemborosan makanan
     public static final String[] PENYEBAB_DEFAULT = {
         "Porsi terlalu banyak",
         "Tidak sesuai selera",
@@ -174,6 +175,7 @@ public class DatabaseConnection {
         }
 
         LocalDate today = LocalDate.now();
+        // [MODUL 1 - Array 2 Dimensi (String[][])]
         // Format: {nama_makanan, kategori_id_str, berat_sisa_str, penyebab, selisih_hari_str}
         // Kategori ID: 1=Nasi, 2=Lauk, 3=Sayuran, 4=Buah, 5=Lainnya
         // Diurutkan kronologis dari 6 hari lalu (ID 1) hingga hari ini (ID 22)

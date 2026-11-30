@@ -31,6 +31,8 @@ import pedulipangan.service.AuthService;
 import pedulipangan.service.MakananService;
 
 /**
+ * [MODUL 6 - OOP II: Inheritance (adminpanel extends JPanel)]
+ * [MODUL 8 - GUI Java Swing & Integrasi Database SQLite]
  * Halaman Pengaturan & Administrasi Sistem (adminpanel).
  * Dirancang dengan tata letak pengaturan modern: header konteks sesi di bagian atas,
  * tabel manajemen akun dengan toolbar terintegrasi di kiri, serta form keamanan password
@@ -39,6 +41,7 @@ import pedulipangan.service.MakananService;
 @SuppressWarnings("serial")
 public class adminpanel extends JPanel {
 
+    // [MODUL 1 - Variabel & Tipe Data] & [MODUL 5 - Encapsulation (atribut private)]
     private final Pengguna penggunaAktif;
     private final AuthService authService;
     private final MakananService makananService;
@@ -155,6 +158,7 @@ public class adminpanel extends JPanel {
 
         card.add(headerRow, BorderLayout.NORTH);
 
+        // [MODUL 1 - Array 1 Dimensi (String[]) untuk definisi kolom JTable]
         // Tabel Daftar Pengguna
         String[] kolom = {"ID", "Username", "Nama Lengkap", "Peran", "Status"};
         modelPengguna = new DefaultTableModel(kolom, 0) {
@@ -450,6 +454,9 @@ public class adminpanel extends JPanel {
     }
 
     /**
+     * [MODUL 4 - Method Void (Procedure)]
+     * [MODUL 3 - Perulangan For untuk mengisi tabel & menghitung jumlah Pengelola vs Petugas]
+     * [MODUL 2 - Pengkondisian If-Else untuk menentukan status sesi aktif]
      * Memuat seluruh data pengguna, kategori, dan ringkasan sistem ke dalam Panel Admin.
      */
     public final void muatDataAdmin() {

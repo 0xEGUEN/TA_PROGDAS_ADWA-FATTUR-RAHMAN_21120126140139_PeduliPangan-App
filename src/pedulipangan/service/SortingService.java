@@ -5,6 +5,8 @@ import pedulipangan.model.CatatanSisa;
 import pedulipangan.model.Makanan;
 
 /**
+ * [MODUL 7 - Algoritma Sorting (Selection Sort)]
+ * [MODUL 3 - Nested For-Loop (Perulangan Bersarang)]
  * Layanan algoritma pengurutan (Sorting) untuk mengurutkan data pemborosan makanan
  * berdasarkan berat sisa terbesar ke terkecil, frekuensi pencatatan terbanyak,
  * serta kategori dengan tingkat pemborosan tertinggi.
