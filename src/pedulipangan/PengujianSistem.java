@@ -191,6 +191,18 @@ public class PengujianSistem {
                 hasilBinary != null && hasilBinary.getId() == c3.getId(),
                 "Ditemukan ID #" + c3.getId() + " (" + (hasilBinary != null ? hasilBinary.getNamaMakanan() : "-") + ")");
 
+        ArrayList<CatatanSisa> cariBeratKecilKeBesar = searchingService.cariBerdasarkanBeratTerkecilKeBesar(dataUji, 300.0, 650.0);
+        boolean urutKecilKeBesarOk = cariBeratKecilKeBesar.size() == 3
+                && cariBeratKecilKeBesar.get(0).getBeratSisa() == 300.0
+                && cariBeratKecilKeBesar.get(1).getBeratSisa() == 400.0
+                && cariBeratKecilKeBesar.get(2).getBeratSisa() == 600.0;
+        verifikasi("4.6 Filter & Search Berat Sisa Terkecil ke Terbesar",
+                urutKecilKeBesarOk,
+                String.format("Urutan (300-650g): %.0fg -> %.0fg -> %.0fg",
+                        cariBeratKecilKeBesar.get(0).getBeratSisa(),
+                        cariBeratKecilKeBesar.get(1).getBeratSisa(),
+                        cariBeratKecilKeBesar.get(2).getBeratSisa()));
+
         // -------------------------------------------------------------------------
         // 5. UJI ALGORITMA SORTING
         // -------------------------------------------------------------------------

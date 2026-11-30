@@ -24,6 +24,7 @@ import pedulipangan.model.Kategori;
 import pedulipangan.service.AnalisisService;
 import pedulipangan.service.MakananService;
 import pedulipangan.service.SearchingService;
+import pedulipangan.service.SortingService;
 
 /**
  * Halaman Manajemen Data Sisa Makanan (DataMakananFrame).
@@ -35,12 +36,16 @@ public class DataMakananFrame extends JPanel {
 
     private final MakananService makananService;
     private final SearchingService searchingService;
+    private final SortingService sortingService;
     private final AnalisisService analisisService;
     private final Runnable onDataChangedCallback;
 
     private JTextField txtCariNama;
     private JComboBox<String> cmbFilterKategori;
     private JComboBox<String> cmbFilterPenyebab;
+    private JComboBox<String> cmbUrutanBerat;
+    private JTextField txtBeratMin;
+    private JTextField txtBeratMaks;
     private JTextField txtTanggalDari;
     private JTextField txtTanggalSampai;
 
@@ -56,6 +61,7 @@ public class DataMakananFrame extends JPanel {
                             Runnable onDataChangedCallback) {
         this.makananService = makananService;
         this.searchingService = searchingService;
+        this.sortingService = new SortingService();
         this.analisisService = analisisService;
         this.onDataChangedCallback = onDataChangedCallback;
         initComponents();
@@ -71,12 +77,12 @@ public class DataMakananFrame extends JPanel {
         JPanel filterCard = UIStyle.createCardPanel(14, 18, 14, 18);
         filterCard.setLayout(new GridLayout(2, 1, 8, 8));
 
-        // Baris Filter 1: Nama, Kategori, Penyebab
-        JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        // Baris Filter 1: Nama, Kategori, Penyebab, & Urutan Berat Sisa
+        JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         row1.setOpaque(false);
 
         row1.add(new JLabel("Cari Makanan:"));
-        txtCariNama = new JTextField(14);
+        txtCariNama = new JTextField(12);
         UIStyle.styleTextField(txtCariNama);
         row1.add(txtCariNama);
 
@@ -95,18 +101,46 @@ public class DataMakananFrame extends JPanel {
         UIStyle.styleComboBox(cmbFilterPenyebab);
         row1.add(cmbFilterPenyebab);
 
-        // Baris Filter 2: Rentang Tanggal & Tombol Cari / Reset
-        JPanel row2 = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        // [MODUL 7 - Filter & Pengurutan Berat Sisa dari Terkecil ke Terbesar]
+        row1.add(new JLabel("Urutan Berat:"));
+        cmbUrutanBerat = new JComboBox<>(new String[]{
+            "Default (Urut ID)",
+            "Berat: Terkecil ke Terbesar",
+            "Berat: Terbesar ke Terkecil"
+        });
+        UIStyle.styleComboBox(cmbUrutanBerat);
+        cmbUrutanBerat.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                jalankanPencarianDanFilter();
+            }
+        });
+        row1.add(cmbUrutanBerat);
+
+        // Baris Filter 2: Rentang Berat (Kecil s/d Besar), Rentang Tanggal & Tombol Cari / Reset
+        JPanel row2 = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         row2.setOpaque(false);
 
-        row2.add(new JLabel("Tanggal Dari:"));
-        txtTanggalDari = new JTextField(10);
+        row2.add(new JLabel("Berat Min (g):"));
+        txtBeratMin = new JTextField(6);
+        UIStyle.styleTextField(txtBeratMin);
+        txtBeratMin.setToolTipText("Batas berat sisa terkecil (gram), misal: 100");
+        row2.add(txtBeratMin);
+
+        row2.add(new JLabel("Maks (g):"));
+        txtBeratMaks = new JTextField(6);
+        UIStyle.styleTextField(txtBeratMaks);
+        txtBeratMaks.setToolTipText("Batas berat sisa terbesar (gram), misal: 600");
+        row2.add(txtBeratMaks);
+
+        row2.add(new JLabel("Tgl Dari:"));
+        txtTanggalDari = new JTextField(8);
         UIStyle.styleTextField(txtTanggalDari);
         txtTanggalDari.setToolTipText("Format YYYY-MM-DD (Kosongkan jika tanpa batas awal)");
         row2.add(txtTanggalDari);
 
         row2.add(new JLabel("Sampai:"));
-        txtTanggalSampai = new JTextField(10);
+        txtTanggalSampai = new JTextField(8);
         UIStyle.styleTextField(txtTanggalSampai);
         txtTanggalSampai.setToolTipText("Format YYYY-MM-DD (Kosongkan jika tanpa batas akhir)");
         row2.add(txtTanggalSampai);
@@ -115,18 +149,16 @@ public class DataMakananFrame extends JPanel {
         JButton btnReset = UIStyle.createSecondaryButton("Reset");
         JButton btnCariId = UIStyle.createSecondaryButton("Cari ID...");
 
-        btnCari.addActionListener(new ActionListener() {
+        ActionListener triggerSearch = new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 jalankanPencarianDanFilter();
             }
-        });
-        txtCariNama.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                jalankanPencarianDanFilter();
-            }
-        });
+        };
+        btnCari.addActionListener(triggerSearch);
+        txtCariNama.addActionListener(triggerSearch);
+        txtBeratMin.addActionListener(triggerSearch);
+        txtBeratMaks.addActionListener(triggerSearch);
 
         btnReset.addActionListener(new ActionListener() {
             @Override
@@ -134,6 +166,9 @@ public class DataMakananFrame extends JPanel {
                 txtCariNama.setText("");
                 cmbFilterKategori.setSelectedIndex(0);
                 cmbFilterPenyebab.setSelectedIndex(0);
+                cmbUrutanBerat.setSelectedIndex(0);
+                txtBeratMin.setText("");
+                txtBeratMaks.setText("");
                 txtTanggalDari.setText("");
                 txtTanggalSampai.setText("");
                 muatDanTampilkanData();
@@ -167,7 +202,6 @@ public class DataMakananFrame extends JPanel {
             }
         };
 
-        tblCatatan = new JTable(tableModel);
         UIStyle.styleTable(tblCatatan);
         JScrollPane scrollPane = new JScrollPane(tblCatatan);
         scrollPane.setBorder(BorderFactory.createLineBorder(UIStyle.BORDER_LIGHT));
@@ -253,14 +287,40 @@ public class DataMakananFrame extends JPanel {
     }
 
     /**
-     * Menjalankan algoritma pencarian (SearchingService) berdasarkan filter input pengguna.
+     * [MODUL 7 - Algoritma Searching & Sorting Berat Sisa]
+     * Menjalankan algoritma pencarian (SearchingService) dan pengurutan berat sisa
+     * (dari paling kecil sampai besar atau sebaliknya) berdasarkan filter input pengguna.
      */
     private void jalankanPencarianDanFilter() {
         String keyword = txtCariNama.getText() != null ? txtCariNama.getText().trim() : "";
         String kategori = (String) cmbFilterKategori.getSelectedItem();
         String penyebab = (String) cmbFilterPenyebab.getSelectedItem();
+        String minBeratStr = txtBeratMin.getText() != null ? txtBeratMin.getText().trim().replace(',', '.') : "";
+        String maksBeratStr = txtBeratMaks.getText() != null ? txtBeratMaks.getText().trim().replace(',', '.') : "";
         String dariStr = txtTanggalDari.getText() != null ? txtTanggalDari.getText().trim() : "";
         String sampaiStr = txtTanggalSampai.getText() != null ? txtTanggalSampai.getText().trim() : "";
+
+        Double beratMin = null;
+        Double beratMaks = null;
+        try {
+            if (!minBeratStr.isEmpty()) {
+                beratMin = Double.parseDouble(minBeratStr);
+            }
+            if (!maksBeratStr.isEmpty()) {
+                beratMaks = Double.parseDouble(maksBeratStr);
+            }
+            if (beratMin != null && beratMaks != null && beratMin > beratMaks) {
+                JOptionPane.showMessageDialog(this,
+                        "Berat Min tidak boleh lebih besar dari Berat Maks!",
+                        "Rentang Berat Tidak Valid", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Filter Berat Min / Maks harus berupa angka gram yang valid (contoh: 150).",
+                    "Input Berat Tidak Valid", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
 
         LocalDate tglDari = null;
         LocalDate tglSampai = null;
@@ -274,15 +334,24 @@ public class DataMakananFrame extends JPanel {
             }
         } catch (DateTimeParseException ex) {
             JOptionPane.showMessageDialog(this,
-                    "Format tanggal filter harus YYYY-MM-DD (contoh: 2026-11-29).",
+                    "Format tanggal filter harus YYYY-MM-DD (contoh: 2026-11-30).",
                     "Format Tanggal Tidak Valid", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         ArrayList<CatatanSisa> semua = makananService.ambilSemuaCatatan();
         ArrayList<CatatanSisa> hasil = searchingService.cariMakanan(
-                semua, keyword, kategori, penyebab, tglDari, tglSampai
+                semua, keyword, kategori, penyebab, tglDari, tglSampai, beratMin, beratMaks
         );
+
+        int modeUrutan = cmbUrutanBerat != null ? cmbUrutanBerat.getSelectedIndex() : 0;
+        // Jika pengguna mengisi rentang berat atau memilih "Berat: Terkecil ke Terbesar", urutkan Ascending (kecil -> besar)
+        if (modeUrutan == 1 || (modeUrutan == 0 && (beratMin != null || beratMaks != null))) {
+            hasil = sortingService.urutkanCatatanBerdasarkanBerat(hasil, false);
+        } else if (modeUrutan == 2) {
+            hasil = sortingService.urutkanCatatanBerdasarkanBerat(hasil, true);
+        }
+
         perbaruiIsiTabel(hasil);
     }
 

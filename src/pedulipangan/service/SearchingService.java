@@ -29,6 +29,23 @@ public class SearchingService {
             String penyebab,
             LocalDate tanggalMulai,
             LocalDate tanggalAkhir) {
+        return cariMakanan(daftarCatatan, keywordNama, kategori, penyebab, tanggalMulai, tanggalAkhir, null, null);
+    }
+
+    /**
+     * [MODUL 7 - Algoritma Linear Search Multi-Kriteria termasuk Filter Rentang Berat Sisa]
+     * Mencari catatan sisa makanan berdasarkan nama, kategori, penyebab, rentang tanggal,
+     * serta batas berat sisa minimum dan maksimum (dalam gram).
+     */
+    public ArrayList<CatatanSisa> cariMakanan(
+            ArrayList<CatatanSisa> daftarCatatan,
+            String keywordNama,
+            String kategori,
+            String penyebab,
+            LocalDate tanggalMulai,
+            LocalDate tanggalAkhir,
+            Double beratMinimum,
+            Double beratMaksimum) {
 
         ArrayList<CatatanSisa> hasilPencarian = new ArrayList<>();
         if (daftarCatatan == null || daftarCatatan.isEmpty()) {
@@ -79,12 +96,38 @@ public class SearchingService {
                 }
             }
 
+            // 5. Cek rentang berat sisa makanan (dari batas terkecil s/d terbesar)
+            if (cocok) {
+                if (beratMinimum != null && item.getBeratSisa() < beratMinimum) {
+                    cocok = false;
+                }
+                if (beratMaksimum != null && item.getBeratSisa() > beratMaksimum) {
+                    cocok = false;
+                }
+            }
+
             if (cocok) {
                 hasilPencarian.add(item);
             }
         }
 
         return hasilPencarian;
+    }
+
+    /**
+     * [MODUL 7 - Pencarian & Pengurutan Berat Sisa dari Terkecil ke Terbesar]
+     * Mencari catatan sisa makanan dalam rentang berat tertentu lalu mengurutkannya
+     * dari berat sisa paling kecil sampai paling besar (Ascending).
+     */
+    public ArrayList<CatatanSisa> cariBerdasarkanBeratTerkecilKeBesar(
+            ArrayList<CatatanSisa> daftarCatatan,
+            Double beratMinimum,
+            Double beratMaksimum) {
+        ArrayList<CatatanSisa> hasilFilter = cariMakanan(
+                daftarCatatan, "", "Semua", "Semua", null, null, beratMinimum, beratMaksimum
+        );
+        SortingService sortingService = new SortingService();
+        return sortingService.urutkanCatatanBerdasarkanBerat(hasilFilter, false);
     }
 
     /**
