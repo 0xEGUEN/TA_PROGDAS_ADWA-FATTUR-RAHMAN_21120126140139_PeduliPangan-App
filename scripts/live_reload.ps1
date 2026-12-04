@@ -8,7 +8,7 @@ $ProjectRoot = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $ProjectRoot
 
 $BuildDir = Join-Path $ProjectRoot "build"
-$StagingDir = Join-Path $ProjectRoot "build_staging"
+$StagingDir = Join-Path ([System.IO.Path]::GetTempPath()) "pedulipangan_staging_$PID"
 $IdeaOutDir = Join-Path $ProjectRoot "out\production\PeduliPangan"
 $SqliteJar = "lib/sqlite-jdbc.jar"
 

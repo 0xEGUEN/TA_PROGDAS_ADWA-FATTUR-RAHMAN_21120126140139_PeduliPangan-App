@@ -17,6 +17,8 @@ import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -34,12 +36,14 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import pedulipangan.model.CatatanSisa;
+import pedulipangan.model.Lagu;
 import pedulipangan.model.Makanan;
 import pedulipangan.model.Pengguna;
 import pedulipangan.service.AnalisisService;
 import pedulipangan.service.AuthService;
 import pedulipangan.service.LaporanService;
 import pedulipangan.service.MakananService;
+import pedulipangan.service.MusikService;
 import pedulipangan.service.SearchingService;
 import pedulipangan.service.SortingService;
 
@@ -59,7 +63,8 @@ public class DashboardFrame extends JFrame {
         {"2", "Data Catatan", "DATA", "Daftar Catatan Sisa", "Tabel data induk, penyaringan multi-kriteria, dan pengurutan berat"},
         {"3", "Analisis", "ANALISIS", "Analisis & Matriks 7 Hari", "Evaluasi peringkat pemborosan dan matriks kategori per tanggal"},
         {"4", "Laporan", "LAPORAN", "Laporan Evaluasi", "Dokumen laporan berkala harian, mingguan, dan bulanan"},
-        {"5", "Pengaturan", "ADMIN", "Pengaturan Sistem & Akun", "Manajemen akun pengguna, password login, dan kategori makanan"}
+        {"5", "Musik Latar", "MUSIK", "Pemutar Musik Latar", "Putar instrumen santai bawaan atau file lagu lokal (.mp3 / .wav / .mid)"},
+        {"6", "Pengaturan", "ADMIN", "Pengaturan Sistem & Akun", "Manajemen akun pengguna, password login, dan kategori makanan"}
     };
 
     private static final File DEV_STATE_FILE = new File("build/.dev_state.properties");
@@ -73,6 +78,7 @@ public class DashboardFrame extends JFrame {
     private final SortingService sortingService;
     private final AnalisisService analisisService;
     private final LaporanService laporanService;
+    private final MusikService musikService;
 
     // Navigasi CardLayout
     private CardLayout cardLayout;
@@ -100,9 +106,12 @@ public class DashboardFrame extends JFrame {
     private DataMakananFrame panelDataMakanan;
     private AnalisisFrame panelAnalisis;
     private LaporanFrame panelLaporan;
+    private MusikFrame panelMusik;
     private adminpanel panelAdmin;
     private JLabel lblSidebarNamaUser;
     private JLabel lblSidebarRoleUser;
+    private JLabel lblMiniMusikJudul;
+    private JButton btnMiniPutar;
 
     public DashboardFrame(Pengguna pengguna) {
         this(pengguna, false);
@@ -119,9 +128,24 @@ public class DashboardFrame extends JFrame {
         this.sortingService = new SortingService();
         this.analisisService = new AnalisisService();
         this.laporanService = new LaporanService();
+        this.musikService = new MusikService();
 
         initComponents();
         segarkanSeluruhHalaman();
+        this.musikService.tambahPendengarPerubahan(new Runnable() {
+            @Override
+            public void run() {
+                perbaruiMiniPlayerSidebar();
+            }
+        });
+        perbaruiMiniPlayerSidebar();
+
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                musikService.tutup();
+            }
+        });
         if (this.devMode) {
             pulihkanStatusDev();
             pasangPenyimpanStatusDev();
@@ -163,6 +187,7 @@ public class DashboardFrame extends JFrame {
         panelDataMakanan = new DataMakananFrame(makananService, searchingService, analisisService, refreshCallback);
         panelAnalisis = new AnalisisFrame(makananService, analisisService, sortingService);
         panelLaporan = new LaporanFrame(makananService, laporanService);
+        panelMusik = new MusikFrame(musikService);
         panelAdmin = new adminpanel(penggunaAktif, authService, makananService, refreshCallback);
 
         contentContainer.add(panelDashboard, "DASHBOARD");
@@ -170,6 +195,7 @@ public class DashboardFrame extends JFrame {
         contentContainer.add(panelDataMakanan, "DATA");
         contentContainer.add(panelAnalisis, "ANALISIS");
         contentContainer.add(panelLaporan, "LAPORAN");
+        contentContainer.add(panelMusik, "MUSIK");
         contentContainer.add(panelAdmin, "ADMIN");
 
         mainArea.add(contentContainer, BorderLayout.CENTER);
@@ -244,6 +270,59 @@ public class DashboardFrame extends JFrame {
         }
 
         sidebar.add(Box.createVerticalGlue());
+
+        // Panel Mini Kontrol Musik di Sidebar (agar musik bisa dikontrol dari menu mana saja)
+        JPanel miniPlayer = new JPanel(new BorderLayout(4, 4));
+        miniPlayer.setBackground(UIStyle.CARD_WHITE);
+        miniPlayer.setAlignmentX(LEFT_ALIGNMENT);
+        miniPlayer.setMaximumSize(new Dimension(Integer.MAX_VALUE, 58));
+        miniPlayer.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(196, 190, 178), 1),
+                BorderFactory.createEmptyBorder(6, 8, 6, 8)
+        ));
+
+        lblMiniMusikJudul = new JLabel("\u266B Kafe Sore");
+        lblMiniMusikJudul.setFont(UIStyle.FONT_SMALL_BOLD);
+        lblMiniMusikJudul.setForeground(UIStyle.TEXT_DARK);
+        lblMiniMusikJudul.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        lblMiniMusikJudul.setToolTipText("Klik untuk membuka halaman Musik Latar");
+        lblMiniMusikJudul.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                pindahHalaman(5, DEFINISI_MENU[5][2], DEFINISI_MENU[5][3], DEFINISI_MENU[5][4]);
+            }
+        });
+
+        JPanel miniBtnRow = new JPanel(new GridLayout(1, 2, 4, 0));
+        miniBtnRow.setOpaque(false);
+
+        btnMiniPutar = UIStyle.createPrimaryButton("Putar");
+        btnMiniPutar.setFont(UIStyle.FONT_SMALL_BOLD);
+        btnMiniPutar.setBorder(BorderFactory.createEmptyBorder(3, 6, 3, 6));
+        btnMiniPutar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                musikService.togglePutarJeda();
+            }
+        });
+
+        JButton btnMiniNext = UIStyle.createSecondaryButton("Lagu >|");
+        btnMiniNext.setFont(UIStyle.FONT_SMALL_BOLD);
+        btnMiniNext.setBorder(BorderFactory.createEmptyBorder(3, 6, 3, 6));
+        btnMiniNext.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                musikService.laguBerikutnya();
+            }
+        });
+
+        miniBtnRow.add(btnMiniPutar);
+        miniBtnRow.add(btnMiniNext);
+
+        miniPlayer.add(lblMiniMusikJudul, BorderLayout.NORTH);
+        miniPlayer.add(miniBtnRow, BorderLayout.SOUTH);
+        sidebar.add(miniPlayer);
+        sidebar.add(Box.createRigidArea(new Dimension(0, 8)));
 
         // Informasi Sesi Pengguna di Bawah Sidebar
         JPanel userBox = new JPanel(new GridLayout(2, 1, 0, 2));
@@ -391,6 +470,13 @@ public class DashboardFrame extends JFrame {
                     g2.drawRect(x + 1, y, 10, 12);
                     g2.drawLine(x + 3, y + 4, x + 9, y + 4);
                     g2.drawLine(x + 3, y + 7, x + 9, y + 7);
+                    break;
+                case 5: // Musik Latar (Not Balok)
+                    g2.drawLine(x + 4, y + 2, x + 11, y + 1);
+                    g2.drawLine(x + 4, y + 2, x + 4, y + 9);
+                    g2.drawLine(x + 11, y + 1, x + 11, y + 8);
+                    g2.fillOval(x + 1, y + 8, 4, 4);
+                    g2.fillOval(x + 8, y + 7, 4, 4);
                     break;
                 default: // Pengaturan
                     g2.drawLine(x, y + 3, x + 12, y + 3);
@@ -641,9 +727,26 @@ public class DashboardFrame extends JFrame {
         if (panelLaporan != null) {
             panelLaporan.muatDanBuatLaporan();
         }
+        if (panelMusik != null) {
+            panelMusik.segarkanTampilanMusik();
+        }
         if (panelAdmin != null) {
             panelAdmin.muatDataAdmin();
         }
+    }
+
+    private void perbaruiMiniPlayerSidebar() {
+        if (lblMiniMusikJudul == null || btnMiniPutar == null) {
+            return;
+        }
+        Lagu aktif = musikService.getLaguAktif();
+        String judul = aktif != null ? aktif.getJudul() : "-";
+        if (judul.length() > 20) {
+            judul = judul.substring(0, 18) + "..";
+        }
+        String prefix = musikService.isSedangDiputar() ? "\u25B6 " : "\u266B ";
+        lblMiniMusikJudul.setText(prefix + judul);
+        btnMiniPutar.setText(musikService.isSedangDiputar() ? "Jeda" : "Putar");
     }
 
     private void pasangPenyimpanStatusDev() {
@@ -719,6 +822,10 @@ public class DashboardFrame extends JFrame {
                 JOptionPane.QUESTION_MESSAGE
         );
         if (jawab == JOptionPane.YES_OPTION) {
+            if (panelMusik != null) {
+                panelMusik.hentikanTimer();
+            }
+            musikService.tutup();
             authService.logout();
             LoginFrame loginFrame = new LoginFrame();
             loginFrame.setVisible(true);
