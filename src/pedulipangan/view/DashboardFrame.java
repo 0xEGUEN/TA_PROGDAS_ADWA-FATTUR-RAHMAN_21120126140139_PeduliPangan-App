@@ -15,6 +15,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
@@ -27,14 +29,19 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.Properties;
+import javax.swing.AbstractAction;
+import javax.swing.ActionMap;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.InputMap;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.KeyStroke;
 import pedulipangan.model.CatatanSisa;
 import pedulipangan.model.Lagu;
 import pedulipangan.model.Makanan;
@@ -82,9 +89,11 @@ public class DashboardFrame extends JFrame {
 
     // Navigasi CardLayout
     private CardLayout cardLayout;
+    private JPanel sidebarPanel;
     private JPanel contentContainer;
     private JLabel lblHeaderJudul;
     private JLabel lblHeaderSub;
+    private JLabel lblSkalaFont;
     private SidebarMenuButton[] daftarTombolMenu;
 
     // Komponen Ringkasan Ledger
@@ -162,8 +171,8 @@ public class DashboardFrame extends JFrame {
         JPanel rootPanel = new JPanel(new BorderLayout());
 
         // 1. Sidebar Source-List Kiri (Batu Hangat Matte)
-        JPanel sidebar = buatSidebar();
-        rootPanel.add(sidebar, BorderLayout.WEST);
+        sidebarPanel = buatSidebar();
+        rootPanel.add(sidebarPanel, BorderLayout.WEST);
 
         // 2. Area Kerja Kanan
         JPanel mainArea = new JPanel(new BorderLayout());
@@ -202,6 +211,8 @@ public class DashboardFrame extends JFrame {
         rootPanel.add(mainArea, BorderLayout.CENTER);
 
         setContentPane(rootPanel);
+        pasangShortcutUkuranFont(rootPanel);
+        sesuaikanUkuranKomponenSidebar();
     }
 
     /**
@@ -229,7 +240,7 @@ public class DashboardFrame extends JFrame {
         ));
 
         JLabel lblBrand = new JLabel("PeduliPangan");
-        lblBrand.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        lblBrand.setFont(UIStyle.buatFontSkala("Segoe UI", Font.BOLD, 16));
         lblBrand.setForeground(UIStyle.TEXT_DARK);
 
         JLabel lblTagline = new JLabel("Evaluasi Konsumsi Kantin");
@@ -242,7 +253,7 @@ public class DashboardFrame extends JFrame {
         sidebar.add(Box.createRigidArea(new Dimension(0, 14)));
 
         JLabel lblNavGroup = new JLabel("  MENU");
-        lblNavGroup.setFont(new Font("Segoe UI", Font.BOLD, 10));
+        lblNavGroup.setFont(UIStyle.buatFontSkala("Segoe UI", Font.BOLD, 10));
         lblNavGroup.setForeground(UIStyle.TEXT_MUTED);
         lblNavGroup.setAlignmentX(LEFT_ALIGNMENT);
         sidebar.add(lblNavGroup);
@@ -275,13 +286,13 @@ public class DashboardFrame extends JFrame {
         JPanel miniPlayer = new JPanel(new BorderLayout(4, 4));
         miniPlayer.setBackground(UIStyle.CARD_WHITE);
         miniPlayer.setAlignmentX(LEFT_ALIGNMENT);
-        miniPlayer.setMaximumSize(new Dimension(Integer.MAX_VALUE, 58));
+        miniPlayer.setMaximumSize(new Dimension(Integer.MAX_VALUE, 72));
         miniPlayer.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(new Color(196, 190, 178), 1),
                 BorderFactory.createEmptyBorder(6, 8, 6, 8)
         ));
 
-        lblMiniMusikJudul = new JLabel("\u266B Kafe Sore");
+        lblMiniMusikJudul = new JLabel("Lagu: Kafe Sore");
         lblMiniMusikJudul.setFont(UIStyle.FONT_SMALL_BOLD);
         lblMiniMusikJudul.setForeground(UIStyle.TEXT_DARK);
         lblMiniMusikJudul.setCursor(new Cursor(Cursor.HAND_CURSOR));
@@ -433,9 +444,11 @@ public class DashboardFrame extends JFrame {
 
             drawMenuIcon(g2, iconIndex, 11, (h - 12) / 2, iconCol);
 
-            g2.setFont(active ? UIStyle.FONT_BOLD : UIStyle.FONT_BODY);
+            Font menuFont = active ? UIStyle.FONT_BOLD : UIStyle.FONT_BODY;
+            g2.setFont(menuFont);
             g2.setColor(fg);
-            g2.drawString(titleText, 32, (h + 9) / 2 - 1);
+            int textY = (h + g2.getFontMetrics(menuFont).getAscent() - g2.getFontMetrics(menuFont).getDescent()) / 2;
+            g2.drawString(titleText, 32, textY);
 
             g2.dispose();
         }
@@ -525,7 +538,7 @@ public class DashboardFrame extends JFrame {
         titleStack.add(lblHeaderSub);
         header.add(titleStack, BorderLayout.WEST);
 
-        JPanel rightBox = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 4));
+        JPanel rightBox = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 2));
         rightBox.setOpaque(false);
 
         if (devMode) {
@@ -535,7 +548,53 @@ public class DashboardFrame extends JFrame {
             rightBox.add(lblDev);
         }
 
-        JLabel lblDate = new JLabel("Tanggal: " + LocalDate.now().toString());
+        // Kontrol Kustomisasi Ukuran Teks (A- / Persentase / A+)
+        JPanel fontControlBox = new JPanel(new FlowLayout(FlowLayout.LEFT, 3, 0));
+        fontControlBox.setOpaque(false);
+
+        JLabel lblFontCaption = new JLabel("Teks:");
+        lblFontCaption.setFont(UIStyle.FONT_SMALL_BOLD);
+        lblFontCaption.setForeground(UIStyle.TEXT_MUTED);
+
+        JButton btnFontKecil = UIStyle.createSecondaryButton("A-");
+        btnFontKecil.setToolTipText("Perkecil ukuran tulisan (Ctrl + -)");
+        btnFontKecil.setBorder(BorderFactory.createEmptyBorder(3, 8, 3, 8));
+        btnFontKecil.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                ubahUkuranFont(-1);
+            }
+        });
+
+        lblSkalaFont = new JLabel(UIStyle.getFontScalePercent() + "%");
+        lblSkalaFont.setFont(UIStyle.FONT_MONO);
+        lblSkalaFont.setForeground(UIStyle.TEXT_DARK);
+        lblSkalaFont.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        lblSkalaFont.setToolTipText("Klik untuk reset ukuran tulisan ke 100% (Ctrl + 0)");
+        lblSkalaFont.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                resetUkuranFont();
+            }
+        });
+
+        JButton btnFontBesar = UIStyle.createSecondaryButton("A+");
+        btnFontBesar.setToolTipText("Perbesar ukuran tulisan (Ctrl + =)");
+        btnFontBesar.setBorder(BorderFactory.createEmptyBorder(3, 8, 3, 8));
+        btnFontBesar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                ubahUkuranFont(1);
+            }
+        });
+
+        fontControlBox.add(lblFontCaption);
+        fontControlBox.add(btnFontKecil);
+        fontControlBox.add(lblSkalaFont);
+        fontControlBox.add(btnFontBesar);
+        rightBox.add(fontControlBox);
+
+        JLabel lblDate = new JLabel("  \u00B7  " + LocalDate.now().toString());
         lblDate.setFont(UIStyle.FONT_MONO);
         lblDate.setForeground(UIStyle.TEXT_MUTED);
         rightBox.add(lblDate);
@@ -636,7 +695,7 @@ public class DashboardFrame extends JFrame {
         ));
 
         JLabel lblTitle = new JLabel(labelAtas);
-        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 10));
+        lblTitle.setFont(UIStyle.buatFontSkala("Segoe UI", Font.BOLD, 11));
         lblTitle.setForeground(UIStyle.TEXT_MUTED);
 
         lblNilaiUtama.setFont(UIStyle.FONT_KPI_VALUE);
@@ -668,13 +727,15 @@ public class DashboardFrame extends JFrame {
 
         if (makananTertinggi != null) {
             String namaTop = makananTertinggi.getNamaMakanan();
-            lblKpiMakananTertinggi.setFont(namaTop.length() > 16
-                    ? new Font("Segoe UI", Font.BOLD, 15) : UIStyle.FONT_KPI_VALUE);
+            int baseTop = namaTop.length() > 16 ? 16 : 21;
+            lblKpiMakananTertinggi.putClientProperty("baseFontSize", baseTop);
+            lblKpiMakananTertinggi.setFont(UIStyle.buatFontSkala("Segoe UI", Font.BOLD, baseTop));
             lblKpiMakananTertinggi.setText(namaTop);
             lblKpiMakananTertinggi.setToolTipText(namaTop);
             lblKpiSubMakananTertinggi.setText(String.format("%,.0f g (%d pencatatan)",
                     makananTertinggi.getTotalBeratSisa(), makananTertinggi.getJumlahPencatatan()));
         } else {
+            lblKpiMakananTertinggi.putClientProperty("baseFontSize", 21);
             lblKpiMakananTertinggi.setFont(UIStyle.FONT_KPI_VALUE);
             lblKpiMakananTertinggi.setText("-");
             lblKpiSubMakananTertinggi.setText("Belum ada data");
@@ -682,8 +743,9 @@ public class DashboardFrame extends JFrame {
 
         Map<String, Double> persenPenyebab = analisisService.hitungPersentasePerPenyebab(semuaCatatan);
         double persenDom = persenPenyebab.containsKey(penyebabDominan) ? persenPenyebab.get(penyebabDominan) : 0.0;
-        lblKpiPenyebabDominan.setFont(penyebabDominan != null && penyebabDominan.length() > 16
-                ? new Font("Segoe UI", Font.BOLD, 15) : UIStyle.FONT_KPI_VALUE);
+        int baseDom = (penyebabDominan != null && penyebabDominan.length() > 16) ? 16 : 21;
+        lblKpiPenyebabDominan.putClientProperty("baseFontSize", baseDom);
+        lblKpiPenyebabDominan.setFont(UIStyle.buatFontSkala("Segoe UI", Font.BOLD, baseDom));
         lblKpiPenyebabDominan.setText(penyebabDominan);
         lblKpiPenyebabDominan.setToolTipText(penyebabDominan);
         lblKpiSubPenyebabDominan.setText(String.format("%.1f%% dari total berat sisa", persenDom));
@@ -744,9 +806,76 @@ public class DashboardFrame extends JFrame {
         if (judul.length() > 20) {
             judul = judul.substring(0, 18) + "..";
         }
-        String prefix = musikService.isSedangDiputar() ? "\u25B6 " : "\u266B ";
+        String prefix = musikService.isSedangDiputar() ? "\u25B6 " : "Lagu: ";
         lblMiniMusikJudul.setText(prefix + judul);
         btnMiniPutar.setText(musikService.isSedangDiputar() ? "Jeda" : "Putar");
+    }
+
+    private void ubahUkuranFont(int delta) {
+        int sebelumnya = UIStyle.getFontOffset();
+        UIStyle.setFontOffset(sebelumnya + delta);
+        terapkanPerubahanUkuranFont(sebelumnya);
+    }
+
+    private void resetUkuranFont() {
+        int sebelumnya = UIStyle.getFontOffset();
+        UIStyle.setFontOffset(0);
+        terapkanPerubahanUkuranFont(sebelumnya);
+    }
+
+    private void terapkanPerubahanUkuranFont(int offsetSebelumnya) {
+        if (lblSkalaFont != null) {
+            lblSkalaFont.setText(UIStyle.getFontScalePercent() + "%");
+        }
+        sesuaikanUkuranKomponenSidebar();
+        UIStyle.terapkanSkalaFontKeKomponen(getContentPane(), offsetSebelumnya);
+        segarkanSeluruhHalaman();
+    }
+
+    private void sesuaikanUkuranKomponenSidebar() {
+        int off = UIStyle.getFontOffset();
+        if (sidebarPanel != null) {
+            sidebarPanel.setPreferredSize(new Dimension(220 + Math.max(0, off * 9), 0));
+        }
+        if (daftarTombolMenu != null) {
+            int btnH = Math.max(32, 35 + off * 2);
+            for (int i = 0; i < daftarTombolMenu.length; i++) {
+                if (daftarTombolMenu[i] != null) {
+                    daftarTombolMenu[i].setMaximumSize(new Dimension(Integer.MAX_VALUE, btnH));
+                    daftarTombolMenu[i].setPreferredSize(new Dimension(192 + Math.max(0, off * 8), btnH));
+                }
+            }
+        }
+    }
+
+    private void pasangShortcutUkuranFont(JComponent root) {
+        InputMap im = root.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+        ActionMap am = root.getActionMap();
+
+        im.put(KeyStroke.getKeyStroke(KeyEvent.VK_EQUALS, InputEvent.CTRL_DOWN_MASK), "fontPerbesar");
+        im.put(KeyStroke.getKeyStroke(KeyEvent.VK_ADD, InputEvent.CTRL_DOWN_MASK), "fontPerbesar");
+        im.put(KeyStroke.getKeyStroke(KeyEvent.VK_MINUS, InputEvent.CTRL_DOWN_MASK), "fontPerkecil");
+        im.put(KeyStroke.getKeyStroke(KeyEvent.VK_SUBTRACT, InputEvent.CTRL_DOWN_MASK), "fontPerkecil");
+        im.put(KeyStroke.getKeyStroke(KeyEvent.VK_0, InputEvent.CTRL_DOWN_MASK), "fontReset");
+
+        am.put("fontPerbesar", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                ubahUkuranFont(1);
+            }
+        });
+        am.put("fontPerkecil", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                ubahUkuranFont(-1);
+            }
+        });
+        am.put("fontReset", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                resetUkuranFont();
+            }
+        });
     }
 
     private void pasangPenyimpanStatusDev() {

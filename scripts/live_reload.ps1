@@ -73,9 +73,9 @@ function Sync-BuildOutput {
         $null = New-Item -ItemType Directory -Path $BuildDir -Force
     }
 
-    # Hapus file .class lama di build/ namun pertahankan file state .dev_state.properties
+    # Hapus file .class lama di build/ namun pertahankan file state preferensi UI & sesi dev
     Get-ChildItem -LiteralPath $BuildDir -Force -ErrorAction SilentlyContinue | Where-Object {
-        $_.Name -ne ".dev_state.properties"
+        $_.Name -ne ".dev_state.properties" -and $_.Name -ne ".ui_prefs.properties"
     } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
 
     Copy-Item -Path (Join-Path $StagingDir "*") -Destination $BuildDir -Recurse -Force

@@ -103,7 +103,7 @@ public class MusikFrame extends JPanel {
         ));
 
         JLabel lblDeckTag = new JLabel("PEMUTAR AUDIO LATAR");
-        lblDeckTag.setFont(new Font("Segoe UI", Font.BOLD, 10));
+        lblDeckTag.setFont(UIStyle.buatFontSkala("Segoe UI", Font.BOLD, 11));
         lblDeckTag.setForeground(UIStyle.TEXT_MUTED);
 
         lblStatusDeck = new JLabel("SIAP");
@@ -126,7 +126,7 @@ public class MusikFrame extends JPanel {
         titleStack.setOpaque(false);
 
         lblJudulAktif = new JLabel("-");
-        lblJudulAktif.setFont(new Font("Segoe UI", Font.BOLD, 18));
+        lblJudulAktif.setFont(UIStyle.buatFontSkala("Segoe UI", Font.BOLD, 18));
         lblJudulAktif.setForeground(UIStyle.TEXT_DARK);
 
         lblSuasanaAktif = new JLabel("-");

@@ -72,7 +72,7 @@ public class LoginFrame extends JFrame {
         ));
 
         JLabel lblAppTitle = new JLabel("PeduliPangan");
-        lblAppTitle.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        lblAppTitle.setFont(UIStyle.buatFontSkala("Segoe UI", Font.BOLD, 17));
         lblAppTitle.setForeground(UIStyle.TEXT_DARK);
 
         JLabel lblAppSub = new JLabel("Sistem Evaluasi Sisa Konsumsi Kantin");
@@ -190,6 +190,36 @@ public class LoginFrame extends JFrame {
 
         footerStrip.add(btnIsiAdmin);
         footerStrip.add(btnIsiPetugas);
+
+        JButton btnFontMin = UIStyle.createSecondaryButton("A-");
+        btnFontMin.setFont(UIStyle.FONT_SMALL_BOLD);
+        btnFontMin.setBorder(BorderFactory.createEmptyBorder(3, 8, 3, 8));
+        btnFontMin.setToolTipText("Perkecil ukuran tulisan");
+        btnFontMin.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                int prev = UIStyle.getFontOffset();
+                UIStyle.setFontOffset(prev - 1);
+                UIStyle.terapkanSkalaFontKeKomponen(getContentPane(), prev);
+            }
+        });
+
+        JButton btnFontPlus = UIStyle.createSecondaryButton("A+");
+        btnFontPlus.setFont(UIStyle.FONT_SMALL_BOLD);
+        btnFontPlus.setBorder(BorderFactory.createEmptyBorder(3, 8, 3, 8));
+        btnFontPlus.setToolTipText("Perbesar ukuran tulisan");
+        btnFontPlus.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                int prev = UIStyle.getFontOffset();
+                UIStyle.setFontOffset(prev + 1);
+                UIStyle.terapkanSkalaFontKeKomponen(getContentPane(), prev);
+            }
+        });
+
+        footerStrip.add(new JLabel("   Teks:"));
+        footerStrip.add(btnFontMin);
+        footerStrip.add(btnFontPlus);
         sheet.add(footerStrip, BorderLayout.SOUTH);
 
         ActionListener loginAction = new ActionListener() {

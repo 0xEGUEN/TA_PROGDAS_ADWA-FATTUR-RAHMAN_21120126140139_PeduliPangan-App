@@ -3,6 +3,7 @@ package pedulipangan.view;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Container;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -19,11 +20,16 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
 import java.awt.event.MouseWheelListener;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Properties;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTable;
@@ -62,15 +68,124 @@ public class UIStyle {
     public static final Color WARNING_AMBER = new Color(161, 98, 7);        // #A16207 Ochre
     public static final Color INFO_TEAL = new Color(92, 88, 80);            // #5C5850 Warm Graphite Bar
 
-    // Tipografi Fungsional Desktop
-    public static final Font FONT_TITLE = new Font("Segoe UI", Font.BOLD, 16);
-    public static final Font FONT_SUBTITLE = new Font("Segoe UI", Font.BOLD, 13);
-    public static final Font FONT_BODY = new Font("Segoe UI", Font.PLAIN, 12);
-    public static final Font FONT_BOLD = new Font("Segoe UI", Font.BOLD, 12);
-    public static final Font FONT_SMALL = new Font("Segoe UI", Font.PLAIN, 11);
-    public static final Font FONT_SMALL_BOLD = new Font("Segoe UI", Font.BOLD, 11);
-    public static final Font FONT_KPI_VALUE = new Font("Segoe UI", Font.BOLD, 20);
-    public static final Font FONT_MONO = new Font("Consolas", Font.PLAIN, 12);
+    // Pengaturan Skala Ukuran Font Dinamis (Dapat diperbesar A+ / diperkecil A-)
+    public static final int MIN_FONT_OFFSET = -2;
+    public static final int MAX_FONT_OFFSET = 8;
+    private static final File UI_PREFS_FILE = new File("build/.ui_prefs.properties");
+    private static int fontOffset = muatFontOffsetTersimpan();
+
+    // Tipografi Fungsional Desktop (Dinamis mengikuti fontOffset)
+    public static Font FONT_TITLE;
+    public static Font FONT_SUBTITLE;
+    public static Font FONT_BODY;
+    public static Font FONT_BOLD;
+    public static Font FONT_SMALL;
+    public static Font FONT_SMALL_BOLD;
+    public static Font FONT_KPI_VALUE;
+    public static Font FONT_MONO;
+
+    static {
+        perbaruiKonstantaFont();
+    }
+
+    private static void perbaruiKonstantaFont() {
+        FONT_TITLE = new Font("Segoe UI", Font.BOLD, 17 + fontOffset);
+        FONT_SUBTITLE = new Font("Segoe UI", Font.BOLD, 14 + fontOffset);
+        FONT_BODY = new Font("Segoe UI", Font.PLAIN, 13 + fontOffset);
+        FONT_BOLD = new Font("Segoe UI", Font.BOLD, 13 + fontOffset);
+        FONT_SMALL = new Font("Segoe UI", Font.PLAIN, 12 + fontOffset);
+        FONT_SMALL_BOLD = new Font("Segoe UI", Font.BOLD, 12 + fontOffset);
+        FONT_KPI_VALUE = new Font("Segoe UI", Font.BOLD, 21 + fontOffset);
+        FONT_MONO = new Font("Consolas", Font.PLAIN, 13 + fontOffset);
+    }
+
+    public static int getFontOffset() {
+        return fontOffset;
+    }
+
+    public static int getFontScalePercent() {
+        return (int) Math.round(((13.0 + fontOffset) / 13.0) * 100.0);
+    }
+
+    public static Font buatFontSkala(String family, int style, int baseSize) {
+        return new Font(family, style, Math.max(9, baseSize + fontOffset));
+    }
+
+    public static void setFontOffset(int offsetBaru) {
+        fontOffset = Math.max(MIN_FONT_OFFSET, Math.min(MAX_FONT_OFFSET, offsetBaru));
+        perbaruiKonstantaFont();
+        simpanFontOffset();
+    }
+
+    private static int muatFontOffsetTersimpan() {
+        if (!UI_PREFS_FILE.exists()) {
+            return 0;
+        }
+        Properties props = new Properties();
+        try (FileInputStream fis = new FileInputStream(UI_PREFS_FILE)) {
+            props.load(fis);
+            int val = Integer.parseInt(props.getProperty("fontOffset", "0"));
+            return Math.max(MIN_FONT_OFFSET, Math.min(MAX_FONT_OFFSET, val));
+        } catch (Exception ignored) {
+            return 0;
+        }
+    }
+
+    private static void simpanFontOffset() {
+        try {
+            File parent = UI_PREFS_FILE.getParentFile();
+            if (parent != null && !parent.exists()) {
+                parent.mkdirs();
+            }
+            Properties props = new Properties();
+            props.setProperty("fontOffset", String.valueOf(fontOffset));
+            try (FileOutputStream fos = new FileOutputStream(UI_PREFS_FILE)) {
+                props.store(fos, "PeduliPangan UI Preferences");
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    /**
+     * [MODUL 4 - Method Rekursif]
+     * Memperbarui ukuran font seluruh komponen GUI di dalam hierarki Container secara langsung (Live Zoom).
+     */
+    public static void terapkanSkalaFontKeKomponen(Component comp, int offsetSebelumnya) {
+        if (comp == null) {
+            return;
+        }
+        if (comp instanceof JComponent) {
+            JComponent jc = (JComponent) comp;
+            Font current = jc.getFont();
+            if (current != null) {
+                Object savedBase = jc.getClientProperty("baseFontSize");
+                int baseSize;
+                if (savedBase instanceof Integer) {
+                    baseSize = (Integer) savedBase;
+                } else {
+                    baseSize = current.getSize() - offsetSebelumnya;
+                    jc.putClientProperty("baseFontSize", baseSize);
+                }
+                jc.setFont(current.deriveFont((float) Math.max(9, baseSize + fontOffset)));
+            }
+            if (jc instanceof JTable) {
+                JTable tbl = (JTable) jc;
+                tbl.setRowHeight(Math.max(28, 32 + fontOffset * 2));
+                JTableHeader header = tbl.getTableHeader();
+                if (header != null) {
+                    header.setPreferredSize(new Dimension(header.getWidth(), Math.max(29, 33 + fontOffset * 2)));
+                }
+            }
+        }
+        if (comp instanceof Container) {
+            Component[] children = ((Container) comp).getComponents();
+            for (int i = 0; i < children.length; i++) {
+                terapkanSkalaFontKeKomponen(children[i], offsetSebelumnya);
+            }
+        }
+        comp.revalidate();
+        comp.repaint();
+    }
 
     public static void enableQualityRendering(Graphics2D g2) {
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -314,7 +429,7 @@ public class UIStyle {
      */
     public static void styleTable(JTable table) {
         table.setFont(FONT_BODY);
-        table.setRowHeight(30);
+        table.setRowHeight(Math.max(28, 32 + fontOffset * 2));
         table.setGridColor(new Color(230, 226, 216));
         table.setSelectionBackground(new Color(216, 228, 220));
         table.setSelectionForeground(TEXT_DARK);
@@ -325,7 +440,7 @@ public class UIStyle {
         table.setBackground(CARD_WHITE);
 
         JTableHeader header = table.getTableHeader();
-        header.setPreferredSize(new Dimension(header.getWidth(), 31));
+        header.setPreferredSize(new Dimension(header.getWidth(), Math.max(29, 33 + fontOffset * 2)));
         header.setReorderingAllowed(false);
 
         header.setDefaultRenderer(new DefaultTableCellRenderer() {
@@ -412,8 +527,11 @@ public class UIStyle {
             if (dataNilai == null || dataNilai.isEmpty()) {
                 return 0;
             }
-            int availableH = Math.max(40, getHeight() - CHART_TOP_OFFSET - CHART_BOTTOM_PAD);
-            int totalContentH = dataNilai.size() * MIN_ROW_HEIGHT;
+            int headerH = Math.max(34, 36 + fontOffset * 2);
+            int topOff = headerH + 8;
+            int minRowH = Math.max(26, 28 + fontOffset * 2);
+            int availableH = Math.max(40, getHeight() - topOff - CHART_BOTTOM_PAD);
+            int totalContentH = dataNilai.size() * minRowH;
             return Math.max(0, totalContentH - availableH);
         }
 
@@ -436,16 +554,20 @@ public class UIStyle {
             int width = getWidth();
             int height = getHeight();
             int padX = 16;
+            int headerH = Math.max(34, 36 + fontOffset * 2);
+            int topOff = headerH + 8;
+            int minRowH = Math.max(26, 28 + fontOffset * 2);
 
             // Header bar panel grafik dengan latar linen tipis
             g2.setColor(TABLE_HEADER_BG);
-            g2.fillRect(1, 1, width - 2, 33);
+            g2.fillRect(1, 1, width - 2, headerH - 1);
             g2.setColor(BORDER_LIGHT);
-            g2.drawLine(1, 34, width - 2, 34);
+            g2.drawLine(1, headerH, width - 2, headerH);
 
             g2.setFont(FONT_BOLD);
+            FontMetrics fmHeader = g2.getFontMetrics(FONT_BOLD);
             g2.setColor(TEXT_DARK);
-            g2.drawString(judulGrafik, padX, 22);
+            g2.drawString(judulGrafik, padX, (headerH + fmHeader.getAscent() - fmHeader.getDescent()) / 2);
 
             if (dataNilai == null || dataNilai.isEmpty() || totalNilai <= 0) {
                 g2.setFont(FONT_BODY);
@@ -462,30 +584,31 @@ public class UIStyle {
                 }
             }
 
-            int availableH = Math.max(40, height - CHART_TOP_OFFSET - CHART_BOTTOM_PAD);
+            int availableH = Math.max(40, height - topOff - CHART_BOTTOM_PAD);
             int count = Math.max(1, dataNilai.size());
-            int rowHeight = Math.min(32, Math.max(MIN_ROW_HEIGHT, availableH / count));
+            int rowHeight = Math.min(34 + Math.max(0, fontOffset * 2), Math.max(minRowH, availableH / count));
             int totalContentH = count * rowHeight;
             int maxScroll = Math.max(0, totalContentH - availableH);
             if (scrollOffsetY > maxScroll) {
                 scrollOffsetY = maxScroll;
             }
 
-            int barHeight = 9;
-            int labelWidth = 142;
-            int valueTextWidth = 118;
-            int rightMargin = (maxScroll > 0) ? (padX + 8) : padX;
-            int barMaxWidth = Math.max(48, width - padX - rightMargin - labelWidth - valueTextWidth);
-
-            Shape oldClip = g2.getClip();
-            g2.clipRect(1, 35, width - 2, height - 37);
-
             FontMetrics fmLabel = g2.getFontMetrics(FONT_BODY);
             FontMetrics fmMono = g2.getFontMetrics(FONT_MONO);
-            int y = CHART_TOP_OFFSET - scrollOffsetY;
+
+            int barHeight = Math.max(9, 10 + fontOffset / 2);
+            int labelWidth = Math.min(width / 3 + 30, 146 + Math.max(0, fontOffset * 9));
+            int valueTextWidth = fmMono.stringWidth(" 99,999 g  100.0%") + 10;
+            int rightMargin = (maxScroll > 0) ? (padX + 8) : padX;
+            int barMaxWidth = Math.max(40, width - padX - rightMargin - labelWidth - valueTextWidth);
+
+            Shape oldClip = g2.getClip();
+            g2.clipRect(1, headerH + 1, width - 2, height - headerH - 3);
+
+            int y = topOff - scrollOffsetY;
 
             for (Map.Entry<String, Double> entry : dataNilai.entrySet()) {
-                if (y + rowHeight >= 35 && y <= height) {
+                if (y + rowHeight >= headerH + 1 && y <= height) {
                     String label = entry.getKey();
                     if (label.length() > 22) {
                         label = label.substring(0, 20) + "..";
@@ -532,7 +655,7 @@ public class UIStyle {
 
             if (maxScroll > 0) {
                 int trackX = width - 7;
-                int trackY = CHART_TOP_OFFSET;
+                int trackY = topOff;
                 int trackH = availableH;
                 g2.setColor(new Color(232, 228, 220));
                 g2.fillRect(trackX, trackY, 3, trackH);
