@@ -86,7 +86,7 @@ public class adminpanel extends JPanel {
 
     private void initComponents() {
         setLayout(new BorderLayout(14, 14));
-        setBackground(UIStyle.ColorBG_NEUTRAL);
+        setOpaque(false);
         setBorder(BorderFactory.createEmptyBorder(18, 24, 18, 24));
 
         // 1. Baris Konteks Sesi & Ringkasan Sistem (Tenang & Ringkas)
@@ -107,7 +107,7 @@ public class adminpanel extends JPanel {
 
         // 2. Area Utama: 2 Kolom (Kiri = Daftar Akun Pengguna, Kanan = Keamanan Password & Master Kategori)
         JPanel centerGrid = new JPanel(new GridLayout(1, 2, 16, 0));
-        centerGrid.setBackground(UIStyle.ColorBG_NEUTRAL);
+        centerGrid.setOpaque(false);
 
         centerGrid.add(buatPanelManajemenPengguna());
         centerGrid.add(buatPanelKananPengaturan());

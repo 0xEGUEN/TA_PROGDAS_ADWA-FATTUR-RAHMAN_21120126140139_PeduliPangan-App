@@ -7,10 +7,14 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
+import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Insets;
+import java.awt.LayoutManager;
+import java.awt.RadialGradientPaint;
 import java.awt.RenderingHints;
+import java.awt.geom.Point2D;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.MouseAdapter;
@@ -38,7 +42,7 @@ import javax.swing.table.JTableHeader;
 @SuppressWarnings("serial")
 public class UIStyle {
 
-    // Palet Warna Editorial Slate & Botanical Emerald
+    // Palet Warna Editorial Slate & Botanical Emerald (Kontras Jelas antara Canvas & Kartu Putih)
     public static final Color SIDEBAR_DARK = new Color(15, 23, 42);        // #0F172A Slate Charcoal
     public static final Color SIDEBAR_BG = new Color(30, 41, 59);          // #1E293B Slate Active Surface
     public static final Color PRIMARY_GREEN = new Color(5, 150, 105);      // #059669 Emerald Utama
@@ -46,17 +50,19 @@ public class UIStyle {
     public static final Color ACCENT_GREEN = new Color(16, 185, 129);      // #10B981 Emerald Highlight
     public static final Color LIGHT_GREEN_BG = new Color(236, 253, 245);   // #ECFDF5 Emerald Tint Halus
     public static final Color SOFT_GREEN_BORDER = new Color(167, 243, 208);// #A7F3D0 Emerald Border Halus
-    public static final Color ColorBG_NEUTRAL = new Color(248, 250, 252);  // #F8FAFC Canvas Utama
-    public static final Color CARD_WHITE = Color.WHITE;                    // #FFFFFF Permukaan Kartu
-    public static final Color TABLE_HEADER_BG = new Color(248, 250, 252);  // #F8FAFC Header Tabel Bersih
+    public static final Color ColorBG_NEUTRAL = new Color(228, 238, 233);  // #E4EEE9 Soft Sage-Slate Canvas
+    public static final Color CANVAS_BG_END = new Color(216, 229, 223);    // #D8E5DF Eucalyptus Mist
+    public static final Color CARD_WHITE = Color.WHITE;                    // #FFFFFF Permukaan Kartu Bersih
+    public static final Color TABLE_HEADER_BG = new Color(241, 245, 249);  // #F1F5F9 Header Tabel Slate
+    public static final Color PAPER_BG = new Color(248, 250, 252);         // #F8FAFC Kertas Laporan
     public static final Color TEXT_DARK = new Color(15, 23, 42);           // #0F172A Teks Utama
     public static final Color TEXT_MUTED = new Color(100, 116, 139);       // #64748B Teks Sekunder
-    public static final Color BORDER_LIGHT = new Color(226, 232, 240);     // #E2E8F0 Garis Batas 1px
+    public static final Color BORDER_LIGHT = new Color(203, 213, 225);     // #CBD5E1 Garis Batas Kartu Tegas
     public static final Color INPUT_BORDER = new Color(203, 213, 225);     // #CBD5E1 Border Input
     public static final Color DANGER_RED = new Color(220, 38, 38);         // #DC2626 Merah Aksi Hapus
     public static final Color DANGER_HOVER = new Color(185, 28, 28);       // #B91C1C Merah Hover
     public static final Color WARNING_AMBER = new Color(217, 119, 6);      // #D97706 Amber
-    public static final Color INFO_TEAL = new Color(71, 85, 105);          // #475569 Slate Sekunder Grafik
+    public static final Color INFO_TEAL = new Color(51, 65, 85);           // #334155 Slate Grafik Sekunder
 
     // Tipografi Bersih & Proporsional
     public static final Font FONT_TITLE = new Font("Segoe UI", Font.BOLD, 18);
@@ -87,27 +93,80 @@ public class UIStyle {
     }
 
     /**
-     * Membuat panel kartu metrik bersih tanpa pita warna-warni mencolok.
+     * Membuat panel kartu metrik putih bersih dengan indikator aksen tipis di sisi kiri.
      */
     public static JPanel createAccentCardPanel(Color accentColor, int padTop, int padLeft, int padBottom, int padRight) {
-        RoundedCardPanel panel = new RoundedCardPanel(10, CARD_WHITE, BORDER_LIGHT, null);
+        RoundedCardPanel panel = new RoundedCardPanel(10, CARD_WHITE, BORDER_LIGHT, accentColor);
         panel.setBorder(BorderFactory.createEmptyBorder(padTop, padLeft, padBottom, padRight));
         return panel;
     }
 
     /**
-     * Panel Kartu Kustom dengan sudut membulat 10px dan garis batas 1px yang rapi.
+     * Panel Canvas Latar Belakang Utama dengan gradasi lembut Sage-Slate,
+     * pendaran cahaya organik tipis, dan pola titik arsitektural (dot-grid) halus
+     * sehingga halaman tidak tampak putih polos dan kartu putih terlihat kontras.
+     */
+    public static class WorkspaceCanvasPanel extends JPanel {
+
+        public WorkspaceCanvasPanel(LayoutManager layout) {
+            super(layout);
+            setOpaque(true);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            Graphics2D g2 = (Graphics2D) g.create();
+            enableQualityRendering(g2);
+
+            int w = Math.max(1, getWidth());
+            int h = Math.max(1, getHeight());
+
+            // 1. Gradasi dasar lembut Sage-Slate ke Eucalyptus Mist
+            GradientPaint baseGrad = new GradientPaint(0, 0, ColorBG_NEUTRAL, w, h, CANVAS_BG_END);
+            g2.setPaint(baseGrad);
+            g2.fillRect(0, 0, w, h);
+
+            // 2. Pendaran ambient emerald sangat halus di kanan atas
+            float radiusGlow = Math.max(w, h) * 0.55f;
+            RadialGradientPaint emeraldGlow = new RadialGradientPaint(
+                    new Point2D.Float(w * 0.88f, h * 0.12f),
+                    radiusGlow,
+                    new float[]{0f, 1f},
+                    new Color[]{new Color(16, 185, 129, 24), new Color(16, 185, 129, 0)}
+            );
+            g2.setPaint(emeraldGlow);
+            g2.fillRect(0, 0, w, h);
+
+            // 3. Pola titik arsitektural (dot-grid) tipis agar kanvas bertekstur rapi
+            g2.setColor(new Color(15, 23, 42, 16));
+            int step = 22;
+            for (int y = 14; y < h; y += step) {
+                for (int x = 14; x < w; x += step) {
+                    g2.fillOval(x, y, 2, 2);
+                }
+            }
+
+            g2.dispose();
+        }
+    }
+
+    /**
+     * Panel Kartu Kustom dengan permukaan putih murni (#FFFFFF), bayangan lembut,
+     * dan garis batas 1px yang tegas di atas latar kanvas berwarna.
      */
     public static class RoundedCardPanel extends JPanel {
 
         private final int radius;
         private final Color fillColor;
         private final Color borderColor;
+        private final Color topAccentColor;
 
-        public RoundedCardPanel(int radius, Color fillColor, Color borderColor, Color unusedAccent) {
-            this.radius = Math.min(radius, 10);
-            this.fillColor = fillColor;
+        public RoundedCardPanel(int radius, Color fillColor, Color borderColor, Color topAccentColor) {
+            this.radius = Math.min(radius, 12);
+            this.fillColor = fillColor != null ? fillColor : CARD_WHITE;
             this.borderColor = borderColor;
+            this.topAccentColor = topAccentColor;
             setOpaque(false);
         }
 
@@ -119,15 +178,24 @@ public class UIStyle {
             int w = getWidth();
             int h = getHeight();
 
-            Color bg = (getBackground() != null && !CARD_WHITE.equals(getBackground()) && isBackgroundSet())
-                    ? getBackground() : fillColor;
-            g2.setColor(bg);
-            g2.fillRoundRect(0, 0, w - 1, h - 1, radius, radius);
+            // Bayangan elevasi lembut di bawah kartu
+            g2.setColor(new Color(15, 23, 42, 14));
+            g2.fillRoundRect(1, 2, w - 2, h - 2, radius, radius);
+
+            // Permukaan kartu utama (selalu gunakan fillColor agar tidak ditimpa abu-abu Windows L&F)
+            g2.setColor(fillColor);
+            g2.fillRoundRect(0, 0, w - 2, h - 3, radius, radius);
+
+            // Garis aksen tipis opsional di sisi kiri kartu KPI
+            if (topAccentColor != null) {
+                g2.setColor(topAccentColor);
+                g2.fillRoundRect(0, 10, 4, Math.max(12, h - 23), 4, 4);
+            }
 
             if (borderColor != null) {
                 g2.setColor(borderColor);
                 g2.setStroke(new BasicStroke(1f));
-                g2.drawRoundRect(0, 0, w - 1, h - 1, radius, radius);
+                g2.drawRoundRect(0, 0, w - 2, h - 3, radius, radius);
             }
 
             g2.dispose();

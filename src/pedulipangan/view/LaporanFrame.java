@@ -53,7 +53,7 @@ public class LaporanFrame extends JPanel {
 
     private void initComponents() {
         setLayout(new BorderLayout(14, 14));
-        setBackground(UIStyle.ColorBG_NEUTRAL);
+        setOpaque(false);
         setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
         // 1. Panel Kontrol Pilihan Periode Laporan di Atas
@@ -125,7 +125,7 @@ public class LaporanFrame extends JPanel {
         txtAreaLaporan = new JTextArea();
         txtAreaLaporan.setFont(UIStyle.FONT_MONO);
         txtAreaLaporan.setEditable(false);
-        txtAreaLaporan.setBackground(UIStyle.ColorBG_NEUTRAL);
+        txtAreaLaporan.setBackground(UIStyle.PAPER_BG);
         txtAreaLaporan.setForeground(UIStyle.TEXT_DARK);
         txtAreaLaporan.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
 

@@ -8,6 +8,7 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridLayout;
@@ -141,7 +142,7 @@ public class DashboardFrame extends JFrame {
         JPanel sidebar = buatSidebar();
         rootPanel.add(sidebar, BorderLayout.WEST);
 
-        // 2. Area Utama Kanan (Header + CardLayout Content)
+        // 2. Area Utama Kanan (Header + CardLayout Content dengan Canvas Bertekstur)
         JPanel mainArea = new JPanel(new BorderLayout());
         mainArea.setBackground(UIStyle.ColorBG_NEUTRAL);
 
@@ -149,8 +150,7 @@ public class DashboardFrame extends JFrame {
         mainArea.add(headerBar, BorderLayout.NORTH);
 
         cardLayout = new CardLayout();
-        contentContainer = new JPanel(cardLayout);
-        contentContainer.setBackground(UIStyle.ColorBG_NEUTRAL);
+        contentContainer = new UIStyle.WorkspaceCanvasPanel(cardLayout);
 
         Runnable refreshCallback = new Runnable() {
             @Override
@@ -444,8 +444,22 @@ public class DashboardFrame extends JFrame {
     }
 
     private JPanel buatHeaderBar() {
-        JPanel header = new JPanel(new BorderLayout());
-        header.setBackground(UIStyle.CARD_WHITE);
+        JPanel header = new JPanel(new BorderLayout()) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                UIStyle.enableQualityRendering(g2);
+                GradientPaint gp = new GradientPaint(
+                        0, 0, new Color(246, 250, 248),
+                        getWidth(), getHeight(), new Color(237, 245, 241)
+                );
+                g2.setPaint(gp);
+                g2.fillRect(0, 0, getWidth(), getHeight());
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        header.setOpaque(false);
         header.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, UIStyle.BORDER_LIGHT),
                 BorderFactory.createEmptyBorder(14, 24, 14, 24)
@@ -485,11 +499,11 @@ public class DashboardFrame extends JFrame {
         JLabel lblDatePill = new JLabel(LocalDate.now().toString());
         lblDatePill.setFont(UIStyle.FONT_SMALL_BOLD);
         lblDatePill.setOpaque(true);
-        lblDatePill.setBackground(UIStyle.ColorBG_NEUTRAL);
-        lblDatePill.setForeground(UIStyle.TEXT_MUTED);
+        lblDatePill.setBackground(Color.WHITE);
+        lblDatePill.setForeground(UIStyle.TEXT_DARK);
         lblDatePill.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(UIStyle.BORDER_LIGHT, 1),
-                BorderFactory.createEmptyBorder(4, 10, 4, 10)
+                BorderFactory.createEmptyBorder(4, 12, 4, 12)
         ));
 
         rightBadgeBox.add(lblDatePill);
@@ -500,34 +514,34 @@ public class DashboardFrame extends JFrame {
 
     private JPanel buatPanelDashboard() {
         JPanel dashPanel = new JPanel(new BorderLayout(16, 16));
-        dashPanel.setBackground(UIStyle.ColorBG_NEUTRAL);
+        dashPanel.setOpaque(false);
         dashPanel.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
-        // 1. Empat Kartu Metrik Utama (Bersih, Tanpa Pita Warna-warni Mencolok)
+        // 1. Empat Kartu Metrik Utama (Putih Bersih Kontras di atas Canvas Sage-Slate)
         JPanel kpiGrid = new JPanel(new GridLayout(1, 4, 14, 0));
-        kpiGrid.setBackground(UIStyle.ColorBG_NEUTRAL);
+        kpiGrid.setOpaque(false);
 
         lblKpiTotalBerat = new JLabel("0 g");
         lblKpiSubTotalBerat = new JLabel("0,00 kg total");
-        kpiGrid.add(buatKartuMetrik("Total Berat Sisa", lblKpiTotalBerat, lblKpiSubTotalBerat));
+        kpiGrid.add(buatKartuMetrik("Total Berat Sisa", lblKpiTotalBerat, lblKpiSubTotalBerat, UIStyle.PRIMARY_GREEN));
 
         lblKpiJumlahCatatan = new JLabel("0 Catatan");
         lblKpiSubRataRata = new JLabel("Rata-rata 0 g / catatan");
-        kpiGrid.add(buatKartuMetrik("Volume Pencatatan", lblKpiJumlahCatatan, lblKpiSubRataRata));
+        kpiGrid.add(buatKartuMetrik("Volume Pencatatan", lblKpiJumlahCatatan, lblKpiSubRataRata, new Color(14, 116, 144)));
 
         lblKpiMakananTertinggi = new JLabel("-");
         lblKpiSubMakananTertinggi = new JLabel("0 g terbuang");
-        kpiGrid.add(buatKartuMetrik("Sisa Terbanyak", lblKpiMakananTertinggi, lblKpiSubMakananTertinggi));
+        kpiGrid.add(buatKartuMetrik("Sisa Terbanyak", lblKpiMakananTertinggi, lblKpiSubMakananTertinggi, UIStyle.WARNING_AMBER));
 
         lblKpiPenyebabDominan = new JLabel("-");
         lblKpiSubPenyebabDominan = new JLabel("Penyebab utama");
-        kpiGrid.add(buatKartuMetrik("Penyebab Dominan", lblKpiPenyebabDominan, lblKpiSubPenyebabDominan));
+        kpiGrid.add(buatKartuMetrik("Penyebab Dominan", lblKpiPenyebabDominan, lblKpiSubPenyebabDominan, new Color(190, 18, 60)));
 
         dashPanel.add(kpiGrid, BorderLayout.NORTH);
 
         // 2. Dua Grafik Visual Statistik Pemborosan di Tengah
         JPanel chartsGrid = new JPanel(new GridLayout(1, 2, 14, 0));
-        chartsGrid.setBackground(UIStyle.ColorBG_NEUTRAL);
+        chartsGrid.setOpaque(false);
 
         grafikDashboardKategori = new UIStyle.GrafikBarPanel(
                 "Distribusi per Kategori Makanan", UIStyle.PRIMARY_GREEN);
@@ -538,20 +552,21 @@ public class DashboardFrame extends JFrame {
         chartsGrid.add(grafikDashboardPenyebab);
         dashPanel.add(chartsGrid, BorderLayout.CENTER);
 
-        // 3. Panel Bawah: Ringkasan Pemborosan Harian & Tombol Pintas Pencatatan
-        JPanel dailyCard = UIStyle.createCardPanel(14, 18, 14, 18);
+        // 3. Panel Bawah: Ringkasan Pemborosan Harian (Bernuansa Emerald Lembut)
+        JPanel dailyCard = new UIStyle.RoundedCardPanel(12, UIStyle.LIGHT_GREEN_BG, UIStyle.SOFT_GREEN_BORDER, UIStyle.PRIMARY_GREEN);
         dailyCard.setLayout(new BorderLayout(16, 6));
+        dailyCard.setBorder(BorderFactory.createEmptyBorder(14, 20, 14, 18));
 
         JPanel dailyTextPanel = new JPanel(new GridLayout(2, 1, 2, 2));
         dailyTextPanel.setOpaque(false);
 
         lblRingkasanHarian = new JLabel("Hari Ini: 0,0 gram (0 pencatatan)");
         lblRingkasanHarian.setFont(UIStyle.FONT_SUBTITLE);
-        lblRingkasanHarian.setForeground(UIStyle.TEXT_DARK);
+        lblRingkasanHarian.setForeground(new Color(6, 78, 59));
 
         lblRekomendasiHarian = new JLabel("Rekomendasi: -");
         lblRekomendasiHarian.setFont(UIStyle.FONT_SMALL);
-        lblRekomendasiHarian.setForeground(UIStyle.TEXT_MUTED);
+        lblRekomendasiHarian.setForeground(new Color(15, 118, 110));
 
         dailyTextPanel.add(lblRingkasanHarian);
         dailyTextPanel.add(lblRekomendasiHarian);
@@ -574,8 +589,8 @@ public class DashboardFrame extends JFrame {
         return dashPanel;
     }
 
-    private JPanel buatKartuMetrik(String judul, JLabel lblNilaiUtama, JLabel lblSubNilai) {
-        JPanel card = UIStyle.createCardPanel(14, 16, 14, 16);
+    private JPanel buatKartuMetrik(String judul, JLabel lblNilaiUtama, JLabel lblSubNilai, Color warnaIndikator) {
+        JPanel card = UIStyle.createAccentCardPanel(warnaIndikator, 14, 18, 14, 16);
         card.setLayout(new BorderLayout(4, 6));
 
         JLabel lblTitle = new JLabel(judul);
@@ -613,17 +628,25 @@ public class DashboardFrame extends JFrame {
         lblKpiSubRataRata.setText(String.format("Rata-rata %,.1f g / catatan", rataRata));
 
         if (makananTertinggi != null) {
-            lblKpiMakananTertinggi.setText(makananTertinggi.getNamaMakanan());
+            String namaTop = makananTertinggi.getNamaMakanan();
+            lblKpiMakananTertinggi.setFont(namaTop.length() > 15
+                    ? new Font("Segoe UI", Font.BOLD, 17) : UIStyle.FONT_KPI_VALUE);
+            lblKpiMakananTertinggi.setText(namaTop);
+            lblKpiMakananTertinggi.setToolTipText(namaTop);
             lblKpiSubMakananTertinggi.setText(String.format("%,.0f g (%d pencatatan)",
                     makananTertinggi.getTotalBeratSisa(), makananTertinggi.getJumlahPencatatan()));
         } else {
+            lblKpiMakananTertinggi.setFont(UIStyle.FONT_KPI_VALUE);
             lblKpiMakananTertinggi.setText("-");
             lblKpiSubMakananTertinggi.setText("Belum ada data");
         }
 
         Map<String, Double> persenPenyebab = analisisService.hitungPersentasePerPenyebab(semuaCatatan);
         double persenDom = persenPenyebab.containsKey(penyebabDominan) ? persenPenyebab.get(penyebabDominan) : 0.0;
+        lblKpiPenyebabDominan.setFont(penyebabDominan != null && penyebabDominan.length() > 15
+                ? new Font("Segoe UI", Font.BOLD, 17) : UIStyle.FONT_KPI_VALUE);
         lblKpiPenyebabDominan.setText(penyebabDominan);
+        lblKpiPenyebabDominan.setToolTipText(penyebabDominan);
         lblKpiSubPenyebabDominan.setText(String.format("%.1f%% dari total berat sisa", persenDom));
 
         Map<String, Double> beratKategori = analisisService.hitungBeratPerKategori(semuaCatatan);

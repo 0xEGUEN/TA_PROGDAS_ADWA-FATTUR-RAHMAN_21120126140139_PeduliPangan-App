@@ -72,7 +72,7 @@ public class DataMakananFrame extends JPanel {
 
     private void initComponents() {
         setLayout(new BorderLayout(14, 14));
-        setBackground(UIStyle.ColorBG_NEUTRAL);
+        setOpaque(false);
         setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
         // 1. Panel Filter & Pencarian di bagian Atas

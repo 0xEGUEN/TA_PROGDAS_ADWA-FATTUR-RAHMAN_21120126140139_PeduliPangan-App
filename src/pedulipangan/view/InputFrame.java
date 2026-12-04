@@ -61,7 +61,7 @@ public class InputFrame extends JPanel {
 
     private void initComponents() {
         setLayout(new BorderLayout(16, 16));
-        setBackground(UIStyle.ColorBG_NEUTRAL);
+        setOpaque(false);
         setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
         // 1. Panel Form Input Cepat di bagian atas
