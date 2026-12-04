@@ -5,15 +5,12 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.geom.Path2D;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
@@ -28,7 +25,7 @@ import pedulipangan.model.Pengguna;
 import pedulipangan.service.AuthService;
 
 /**
- * Jendela Login aplikasi PeduliPangan dengan tata letak dua kolom yang bersih dan minimalis.
+ * Jendela Login aplikasi PeduliPangan bergaya dialog desktop terpusat di atas kanvas batu hangat.
  */
 @SuppressWarnings("serial")
 public class LoginFrame extends JFrame {
@@ -47,110 +44,49 @@ public class LoginFrame extends JFrame {
     private void initComponents() {
         setTitle("PeduliPangan — Masuk");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(780, 480);
-        setMinimumSize(new Dimension(740, 460));
+        setSize(620, 470);
+        setMinimumSize(new Dimension(560, 440));
         setLocationRelativeTo(null);
 
-        JPanel rootPanel = new JPanel(new BorderLayout());
-        rootPanel.setBackground(UIStyle.CARD_WHITE);
+        JPanel backdrop = new JPanel(new GridBagLayout());
+        backdrop.setBackground(UIStyle.ColorBG_NEUTRAL);
 
-        JPanel heroPanel = buatPanelBrandKiri();
-        heroPanel.setPreferredSize(new Dimension(310, 0));
-        rootPanel.add(heroPanel, BorderLayout.WEST);
+        JPanel loginSheet = buatLembarLogin();
+        backdrop.add(loginSheet);
 
-        JPanel formPanel = buatFormPanelKanan();
-        rootPanel.add(formPanel, BorderLayout.CENTER);
-
-        setContentPane(rootPanel);
+        setContentPane(backdrop);
     }
 
-    /**
-     * Panel identitas aplikasi di sisi kiri dengan latar slate gelap matte tanpa ornamen berlebihan.
-     */
-    private JPanel buatPanelBrandKiri() {
-        JPanel brandPanel = new JPanel(new BorderLayout());
-        brandPanel.setBackground(UIStyle.SIDEBAR_DARK);
-        brandPanel.setBorder(BorderFactory.createEmptyBorder(36, 32, 32, 32));
+    private JPanel buatLembarLogin() {
+        JPanel sheet = new JPanel(new BorderLayout());
+        sheet.setBackground(UIStyle.CARD_WHITE);
+        sheet.setPreferredSize(new Dimension(390, 380));
+        sheet.setBorder(BorderFactory.createLineBorder(UIStyle.BORDER_LIGHT, 1));
 
-        // Bagian Atas: Logo & Nama Aplikasi
-        JPanel topBox = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        topBox.setOpaque(false);
+        // 1. Header Strip Linen
+        JPanel headerStrip = new JPanel(new GridLayout(2, 1, 0, 2));
+        headerStrip.setBackground(UIStyle.TABLE_HEADER_BG);
+        headerStrip.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, UIStyle.BORDER_LIGHT),
+                BorderFactory.createEmptyBorder(14, 24, 14, 24)
+        ));
 
-        JPanel iconMark = new JPanel() {
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                Graphics2D g2 = (Graphics2D) g.create();
-                UIStyle.enableQualityRendering(g2);
+        JLabel lblAppTitle = new JLabel("PeduliPangan");
+        lblAppTitle.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        lblAppTitle.setForeground(UIStyle.TEXT_DARK);
 
-                g2.setColor(UIStyle.PRIMARY_GREEN);
-                g2.fillRoundRect(0, 0, 32, 32, 8, 8);
+        JLabel lblAppSub = new JLabel("Sistem Evaluasi Sisa Konsumsi Kantin");
+        lblAppSub.setFont(UIStyle.FONT_SMALL);
+        lblAppSub.setForeground(UIStyle.TEXT_MUTED);
 
-                g2.setColor(Color.WHITE);
-                Path2D leaf = new Path2D.Double();
-                leaf.moveTo(9, 23);
-                leaf.quadTo(9, 9, 23, 9);
-                leaf.quadTo(23, 23, 9, 23);
-                g2.fill(leaf);
+        headerStrip.add(lblAppTitle);
+        headerStrip.add(lblAppSub);
+        sheet.add(headerStrip, BorderLayout.NORTH);
 
-                g2.dispose();
-            }
-        };
-        iconMark.setOpaque(false);
-        iconMark.setPreferredSize(new Dimension(32, 32));
-
-        JLabel lblAppName = new JLabel("PeduliPangan");
-        lblAppName.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        lblAppName.setForeground(Color.WHITE);
-
-        topBox.add(iconMark);
-        topBox.add(lblAppName);
-        brandPanel.add(topBox, BorderLayout.NORTH);
-
-        // Bagian Tengah: Headline & Deskripsi Singkat
-        JPanel centerBox = new JPanel(new GridBagLayout());
-        centerBox.setOpaque(false);
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.weightx = 1.0;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.anchor = GridBagConstraints.WEST;
-
-        JLabel lblHeadline = new JLabel("<html><div style='line-height:1.25;'>Evaluasi Sisa<br>Konsumsi Kantin</div></html>");
-        lblHeadline.setFont(new Font("Segoe UI", Font.BOLD, 24));
-        lblHeadline.setForeground(Color.WHITE);
-        gbc.insets = new Insets(0, 0, 12, 0);
-        centerBox.add(lblHeadline, gbc);
-
-        gbc.gridy++;
-        JLabel lblDesc = new JLabel("<html><div style='line-height:1.5;'>"
-                + "Sistem pencatatan harian dan analisis pemborosan makanan berdasarkan "
-                + "kategori serta penyebab sisa konsumsi."
-                + "</div></html>");
-        lblDesc.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        lblDesc.setForeground(new Color(148, 163, 184));
-        gbc.insets = new Insets(0, 0, 0, 0);
-        centerBox.add(lblDesc, gbc);
-
-        brandPanel.add(centerBox, BorderLayout.CENTER);
-
-        // Bagian Bawah: Catatan Kaki Ringkas
-        JLabel lblFooter = new JLabel("Database Lokal SQLite  \u00B7  Satuan Gram (g)");
-        lblFooter.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-        lblFooter.setForeground(new Color(100, 116, 139));
-        brandPanel.add(lblFooter, BorderLayout.SOUTH);
-
-        return brandPanel;
-    }
-
-    /**
-     * Panel form login di sisi kanan dengan tata letak bersih dan proporsional.
-     */
-    private JPanel buatFormPanelKanan() {
-        JPanel formContainer = new JPanel(new GridBagLayout());
-        formContainer.setBackground(UIStyle.CARD_WHITE);
-        formContainer.setBorder(BorderFactory.createEmptyBorder(36, 56, 36, 56));
+        // 2. Form Body
+        JPanel formBody = new JPanel(new GridBagLayout());
+        formBody.setBackground(UIStyle.CARD_WHITE);
+        formBody.setBorder(BorderFactory.createEmptyBorder(20, 24, 16, 24));
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
@@ -158,54 +94,35 @@ public class LoginFrame extends JFrame {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.weightx = 1.0;
 
-        JLabel lblWelcome = new JLabel("Masuk ke Akun");
-        lblWelcome.setFont(new Font("Segoe UI", Font.BOLD, 20));
-        lblWelcome.setForeground(UIStyle.TEXT_DARK);
-        gbc.insets = new Insets(0, 0, 4, 0);
-        formContainer.add(lblWelcome, gbc);
-
-        gbc.gridy++;
-        JLabel lblSub = new JLabel("Masukkan kredensial pengelola atau petugas operasional");
-        lblSub.setFont(UIStyle.FONT_SMALL);
-        lblSub.setForeground(UIStyle.TEXT_MUTED);
-        gbc.insets = new Insets(0, 0, 24, 0);
-        formContainer.add(lblSub, gbc);
-
-        // Input Username
-        gbc.gridy++;
         JLabel lblUser = new JLabel("Username");
-        lblUser.setFont(UIStyle.FONT_SMALL_BOLD);
+        lblUser.setFont(UIStyle.FONT_BOLD);
         lblUser.setForeground(UIStyle.TEXT_DARK);
-        gbc.insets = new Insets(0, 0, 6, 0);
-        formContainer.add(lblUser, gbc);
+        gbc.insets = new Insets(0, 0, 5, 0);
+        formBody.add(lblUser, gbc);
 
         gbc.gridy++;
         txtUsername = new JTextField("admin");
         UIStyle.styleTextField(txtUsername);
-        txtUsername.setPreferredSize(new Dimension(0, 36));
-        gbc.insets = new Insets(0, 0, 14, 0);
-        formContainer.add(txtUsername, gbc);
+        txtUsername.setPreferredSize(new Dimension(0, 32));
+        gbc.insets = new Insets(0, 0, 12, 0);
+        formBody.add(txtUsername, gbc);
 
-        // Input Password
         gbc.gridy++;
         JLabel lblPass = new JLabel("Password");
-        lblPass.setFont(UIStyle.FONT_SMALL_BOLD);
+        lblPass.setFont(UIStyle.FONT_BOLD);
         lblPass.setForeground(UIStyle.TEXT_DARK);
-        gbc.insets = new Insets(0, 0, 6, 0);
-        formContainer.add(lblPass, gbc);
+        gbc.insets = new Insets(0, 0, 5, 0);
+        formBody.add(lblPass, gbc);
 
         gbc.gridy++;
         txtPassword = new JPasswordField("admin123");
         UIStyle.styleTextField(txtPassword);
-        txtPassword.setPreferredSize(new Dimension(0, 36));
+        txtPassword.setPreferredSize(new Dimension(0, 32));
         defaultEchoChar = txtPassword.getEchoChar();
         gbc.insets = new Insets(0, 0, 6, 0);
-        formContainer.add(txtPassword, gbc);
+        formBody.add(txtPassword, gbc);
 
-        // Opsi Lihat Password & Pesan Error
         gbc.gridy++;
-        JPanel optRow = new JPanel(new BorderLayout());
-        optRow.setOpaque(false);
         final JCheckBox chkShowPass = new JCheckBox("Tampilkan password");
         chkShowPass.setOpaque(false);
         chkShowPass.setFont(UIStyle.FONT_SMALL);
@@ -216,41 +133,40 @@ public class LoginFrame extends JFrame {
                 txtPassword.setEchoChar(chkShowPass.isSelected() ? (char) 0 : defaultEchoChar);
             }
         });
-        optRow.add(chkShowPass, BorderLayout.WEST);
         gbc.insets = new Insets(0, 0, 6, 0);
-        formContainer.add(optRow, gbc);
+        formBody.add(chkShowPass, gbc);
 
         gbc.gridy++;
         lblPesanError = new JLabel(" ", SwingConstants.LEFT);
         lblPesanError.setFont(UIStyle.FONT_SMALL_BOLD);
         lblPesanError.setForeground(UIStyle.DANGER_RED);
         gbc.insets = new Insets(0, 0, 8, 0);
-        formContainer.add(lblPesanError, gbc);
+        formBody.add(lblPesanError, gbc);
 
-        // Tombol Masuk
         gbc.gridy++;
         JButton btnLogin = UIStyle.createPrimaryButton("Masuk");
-        btnLogin.setPreferredSize(new Dimension(0, 38));
-        gbc.insets = new Insets(0, 0, 22, 0);
-        formContainer.add(btnLogin, gbc);
+        btnLogin.setPreferredSize(new Dimension(0, 34));
+        gbc.insets = new Insets(0, 0, 0, 0);
+        formBody.add(btnLogin, gbc);
 
-        // Baris Isi Cepat Akun Bawaan yang Tenang
-        gbc.gridy++;
-        JPanel quickRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
-        quickRow.setOpaque(false);
-        quickRow.setBorder(BorderFactory.createCompoundBorder(
+        sheet.add(formBody, BorderLayout.CENTER);
+
+        // 3. Footer Strip Akun Bawaan
+        JPanel footerStrip = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        footerStrip.setBackground(UIStyle.TABLE_HEADER_BG);
+        footerStrip.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(1, 0, 0, 0, UIStyle.BORDER_LIGHT),
-                BorderFactory.createEmptyBorder(12, 0, 0, 0)
+                BorderFactory.createEmptyBorder(10, 20, 10, 20)
         ));
 
-        JLabel lblQuick = new JLabel("Akun bawaan:");
+        JLabel lblQuick = new JLabel("Isi akun:");
         lblQuick.setFont(UIStyle.FONT_SMALL);
         lblQuick.setForeground(UIStyle.TEXT_MUTED);
-        quickRow.add(lblQuick);
+        footerStrip.add(lblQuick);
 
-        JButton btnIsiAdmin = UIStyle.createSecondaryButton("Pengelola (admin)");
+        JButton btnIsiAdmin = UIStyle.createSecondaryButton("admin");
         btnIsiAdmin.setFont(UIStyle.FONT_SMALL);
-        btnIsiAdmin.setBorder(BorderFactory.createEmptyBorder(4, 10, 4, 10));
+        btnIsiAdmin.setBorder(BorderFactory.createEmptyBorder(3, 10, 3, 10));
         btnIsiAdmin.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -260,9 +176,9 @@ public class LoginFrame extends JFrame {
             }
         });
 
-        JButton btnIsiPetugas = UIStyle.createSecondaryButton("Petugas (petugas)");
+        JButton btnIsiPetugas = UIStyle.createSecondaryButton("petugas");
         btnIsiPetugas.setFont(UIStyle.FONT_SMALL);
-        btnIsiPetugas.setBorder(BorderFactory.createEmptyBorder(4, 10, 4, 10));
+        btnIsiPetugas.setBorder(BorderFactory.createEmptyBorder(3, 10, 3, 10));
         btnIsiPetugas.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -272,11 +188,9 @@ public class LoginFrame extends JFrame {
             }
         });
 
-        quickRow.add(btnIsiAdmin);
-        quickRow.add(btnIsiPetugas);
-
-        gbc.insets = new Insets(0, 0, 0, 0);
-        formContainer.add(quickRow, gbc);
+        footerStrip.add(btnIsiAdmin);
+        footerStrip.add(btnIsiPetugas);
+        sheet.add(footerStrip, BorderLayout.SOUTH);
 
         ActionListener loginAction = new ActionListener() {
             @Override
@@ -288,7 +202,7 @@ public class LoginFrame extends JFrame {
         txtUsername.addActionListener(loginAction);
         txtPassword.addActionListener(loginAction);
 
-        return formContainer;
+        return sheet;
     }
 
     private void prosesLogin() {

@@ -60,9 +60,9 @@ public class InputFrame extends JPanel {
     }
 
     private void initComponents() {
-        setLayout(new BorderLayout(16, 16));
+        setLayout(new BorderLayout(12, 12));
         setOpaque(false);
-        setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
+        setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
 
         // 1. Panel Form Input Cepat di bagian atas
         JPanel formCard = UIStyle.createCardPanel(20, 24, 20, 24);

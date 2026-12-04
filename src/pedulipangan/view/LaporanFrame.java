@@ -52,9 +52,9 @@ public class LaporanFrame extends JPanel {
     }
 
     private void initComponents() {
-        setLayout(new BorderLayout(14, 14));
+        setLayout(new BorderLayout(12, 12));
         setOpaque(false);
-        setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
+        setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
 
         // 1. Panel Kontrol Pilihan Periode Laporan di Atas
         JPanel controlCard = UIStyle.createCardPanel(14, 18, 14, 18);

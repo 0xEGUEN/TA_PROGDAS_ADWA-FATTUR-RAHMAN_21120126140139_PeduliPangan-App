@@ -7,21 +7,18 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Insets;
 import java.awt.LayoutManager;
-import java.awt.RadialGradientPaint;
 import java.awt.RenderingHints;
-import java.awt.geom.Point2D;
+import java.awt.Shape;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
 import java.awt.event.MouseWheelListener;
-import java.awt.Shape;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import javax.swing.BorderFactory;
@@ -36,47 +33,45 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.JTableHeader;
 
 /**
- * Sistem Desain (Design System) & Komponen Kustom Java Swing
- * dengan estetika Editorial Desktop yang bersih, tenang, dan proporsional.
+ * Sistem Desain (Design System) PeduliPangan.
+ * Mengadopsi gaya aplikasi desktop utilitarian bergaya Swiss Ledger:
+ * latar batu hangat (Warm Stone), permukaan kertas alabaster, garis batas 1px tegas,
+ * serta sudut 4px tanpa gradasi mencolok atau ornamen dekoratif berlebihan.
  */
 @SuppressWarnings("serial")
 public class UIStyle {
 
-    // Palet Warna Editorial Slate & Botanical Emerald (Kontras Jelas antara Canvas & Kartu Putih)
-    public static final Color SIDEBAR_DARK = new Color(15, 23, 42);        // #0F172A Slate Charcoal
-    public static final Color SIDEBAR_BG = new Color(30, 41, 59);          // #1E293B Slate Active Surface
-    public static final Color PRIMARY_GREEN = new Color(5, 150, 105);      // #059669 Emerald Utama
-    public static final Color PRIMARY_HOVER = new Color(4, 120, 87);       // #047857 Emerald Hover
-    public static final Color ACCENT_GREEN = new Color(16, 185, 129);      // #10B981 Emerald Highlight
-    public static final Color LIGHT_GREEN_BG = new Color(236, 253, 245);   // #ECFDF5 Emerald Tint Halus
-    public static final Color SOFT_GREEN_BORDER = new Color(167, 243, 208);// #A7F3D0 Emerald Border Halus
-    public static final Color ColorBG_NEUTRAL = new Color(228, 238, 233);  // #E4EEE9 Soft Sage-Slate Canvas
-    public static final Color CANVAS_BG_END = new Color(216, 229, 223);    // #D8E5DF Eucalyptus Mist
-    public static final Color CARD_WHITE = Color.WHITE;                    // #FFFFFF Permukaan Kartu Bersih
-    public static final Color TABLE_HEADER_BG = new Color(241, 245, 249);  // #F1F5F9 Header Tabel Slate
-    public static final Color PAPER_BG = new Color(248, 250, 252);         // #F8FAFC Kertas Laporan
-    public static final Color TEXT_DARK = new Color(15, 23, 42);           // #0F172A Teks Utama
-    public static final Color TEXT_MUTED = new Color(100, 116, 139);       // #64748B Teks Sekunder
-    public static final Color BORDER_LIGHT = new Color(203, 213, 225);     // #CBD5E1 Garis Batas Kartu Tegas
-    public static final Color INPUT_BORDER = new Color(203, 213, 225);     // #CBD5E1 Border Input
-    public static final Color DANGER_RED = new Color(220, 38, 38);         // #DC2626 Merah Aksi Hapus
-    public static final Color DANGER_HOVER = new Color(185, 28, 28);       // #B91C1C Merah Hover
-    public static final Color WARNING_AMBER = new Color(217, 119, 6);      // #D97706 Amber
-    public static final Color INFO_TEAL = new Color(51, 65, 85);           // #334155 Slate Grafik Sekunder
+    // Palet Warna Warm Stone, Alabaster Paper & Deep Forest Ink (Non-Putih Menyilaukan)
+    public static final Color SIDEBAR_DARK = new Color(214, 209, 199);      // #D6D1C7 Warm Stone Sidebar Active
+    public static final Color SIDEBAR_BG = new Color(224, 220, 211);        // #E0DCD3 Warm Stone Sidebar
+    public static final Color PRIMARY_GREEN = new Color(35, 78, 56);        // #234E38 Deep Forest Ink
+    public static final Color PRIMARY_HOVER = new Color(26, 61, 43);        // #1A3D2B Forest Hover
+    public static final Color ACCENT_GREEN = new Color(47, 102, 74);        // #2F664A Muted Botanical
+    public static final Color LIGHT_GREEN_BG = new Color(238, 234, 226);    // #EEEAE2 Warm Linen Strip
+    public static final Color SOFT_GREEN_BORDER = new Color(206, 200, 188); // #CEC8BC Stone Divider
+    public static final Color ColorBG_NEUTRAL = new Color(232, 228, 220);   // #E8E4DC Matte Warm Stone Canvas
+    public static final Color CARD_WHITE = new Color(250, 248, 244);        // #FAF8F4 Warm Alabaster Paper
+    public static final Color TABLE_HEADER_BG = new Color(239, 235, 227);   // #EFEBE3 Linen Table Header
+    public static final Color PAPER_BG = new Color(247, 245, 240);          // #F7F5F0 Kertas Dokumen Laporan
+    public static final Color TEXT_DARK = new Color(28, 31, 29);            // #1C1F1D Off-Black Ink
+    public static final Color TEXT_MUTED = new Color(102, 99, 91);          // #66635B Warm Muted Umber
+    public static final Color BORDER_LIGHT = new Color(206, 200, 188);      // #CEC8BC Hairline Rule 1px
+    public static final Color INPUT_BORDER = new Color(188, 182, 170);      // #BCB6AA Input Rule
+    public static final Color DANGER_RED = new Color(166, 46, 46);          // #A62E2E Muted Brick Red
+    public static final Color DANGER_HOVER = new Color(140, 35, 35);        // #8C2323 Brick Hover
+    public static final Color WARNING_AMBER = new Color(161, 98, 7);        // #A16207 Ochre
+    public static final Color INFO_TEAL = new Color(92, 88, 80);            // #5C5850 Warm Graphite Bar
 
-    // Tipografi Bersih & Proporsional
-    public static final Font FONT_TITLE = new Font("Segoe UI", Font.BOLD, 18);
-    public static final Font FONT_SUBTITLE = new Font("Segoe UI", Font.BOLD, 14);
-    public static final Font FONT_BODY = new Font("Segoe UI", Font.PLAIN, 13);
-    public static final Font FONT_BOLD = new Font("Segoe UI", Font.BOLD, 13);
-    public static final Font FONT_SMALL = new Font("Segoe UI", Font.PLAIN, 12);
+    // Tipografi Fungsional Desktop
+    public static final Font FONT_TITLE = new Font("Segoe UI", Font.BOLD, 16);
+    public static final Font FONT_SUBTITLE = new Font("Segoe UI", Font.BOLD, 13);
+    public static final Font FONT_BODY = new Font("Segoe UI", Font.PLAIN, 12);
+    public static final Font FONT_BOLD = new Font("Segoe UI", Font.BOLD, 12);
+    public static final Font FONT_SMALL = new Font("Segoe UI", Font.PLAIN, 11);
     public static final Font FONT_SMALL_BOLD = new Font("Segoe UI", Font.BOLD, 11);
-    public static final Font FONT_KPI_VALUE = new Font("Segoe UI", Font.BOLD, 22);
-    public static final Font FONT_MONO = new Font("Consolas", Font.PLAIN, 13);
+    public static final Font FONT_KPI_VALUE = new Font("Segoe UI", Font.BOLD, 20);
+    public static final Font FONT_MONO = new Font("Consolas", Font.PLAIN, 12);
 
-    /**
-     * Mengaktifkan rendering anti-aliasing berkualitas tinggi pada konteks Graphics2D.
-     */
     public static void enableQualityRendering(Graphics2D g2) {
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_LCD_HRGB);
@@ -84,89 +79,51 @@ public class UIStyle {
     }
 
     /**
-     * Membuat panel kartu putih bersih dengan border 1px halus dan radius 10px.
-     */
-    public static JPanel createCardPanel(int padTop, int padLeft, int padBottom, int padRight) {
-        RoundedCardPanel panel = new RoundedCardPanel(10, CARD_WHITE, BORDER_LIGHT, null);
-        panel.setBorder(BorderFactory.createEmptyBorder(padTop, padLeft, padBottom, padRight));
-        return panel;
-    }
-
-    /**
-     * Membuat panel kartu metrik putih bersih dengan indikator aksen tipis di sisi kiri.
-     */
-    public static JPanel createAccentCardPanel(Color accentColor, int padTop, int padLeft, int padBottom, int padRight) {
-        RoundedCardPanel panel = new RoundedCardPanel(10, CARD_WHITE, BORDER_LIGHT, accentColor);
-        panel.setBorder(BorderFactory.createEmptyBorder(padTop, padLeft, padBottom, padRight));
-        return panel;
-    }
-
-    /**
-     * Panel Canvas Latar Belakang Utama dengan gradasi lembut Sage-Slate,
-     * pendaran cahaya organik tipis, dan pola titik arsitektural (dot-grid) halus
-     * sehingga halaman tidak tampak putih polos dan kartu putih terlihat kontras.
+     * Panel Kanvas Utama berwarna batu hangat matte (#E8E4DC) tanpa efek dekoratif berlebihan.
      */
     public static class WorkspaceCanvasPanel extends JPanel {
 
         public WorkspaceCanvasPanel(LayoutManager layout) {
             super(layout);
             setOpaque(true);
+            setBackground(ColorBG_NEUTRAL);
         }
 
         @Override
         protected void paintComponent(Graphics g) {
-            super.paintComponent(g);
-            Graphics2D g2 = (Graphics2D) g.create();
-            enableQualityRendering(g2);
-
-            int w = Math.max(1, getWidth());
-            int h = Math.max(1, getHeight());
-
-            // 1. Gradasi dasar lembut Sage-Slate ke Eucalyptus Mist
-            GradientPaint baseGrad = new GradientPaint(0, 0, ColorBG_NEUTRAL, w, h, CANVAS_BG_END);
-            g2.setPaint(baseGrad);
-            g2.fillRect(0, 0, w, h);
-
-            // 2. Pendaran ambient emerald sangat halus di kanan atas
-            float radiusGlow = Math.max(w, h) * 0.55f;
-            RadialGradientPaint emeraldGlow = new RadialGradientPaint(
-                    new Point2D.Float(w * 0.88f, h * 0.12f),
-                    radiusGlow,
-                    new float[]{0f, 1f},
-                    new Color[]{new Color(16, 185, 129, 24), new Color(16, 185, 129, 0)}
-            );
-            g2.setPaint(emeraldGlow);
-            g2.fillRect(0, 0, w, h);
-
-            // 3. Pola titik arsitektural (dot-grid) tipis agar kanvas bertekstur rapi
-            g2.setColor(new Color(15, 23, 42, 16));
-            int step = 22;
-            for (int y = 14; y < h; y += step) {
-                for (int x = 14; x < w; x += step) {
-                    g2.fillOval(x, y, 2, 2);
-                }
-            }
-
-            g2.dispose();
+            g.setColor(ColorBG_NEUTRAL);
+            g.fillRect(0, 0, getWidth(), getHeight());
         }
     }
 
     /**
-     * Panel Kartu Kustom dengan permukaan putih murni (#FFFFFF), bayangan lembut,
-     * dan garis batas 1px yang tegas di atas latar kanvas berwarna.
+     * Membuat panel kertas kerja (#FAF8F4) dengan sudut tegas 4px dan garis batas 1px.
+     */
+    public static JPanel createCardPanel(int padTop, int padLeft, int padBottom, int padRight) {
+        RoundedCardPanel panel = new RoundedCardPanel(4, CARD_WHITE, BORDER_LIGHT, null);
+        panel.setBorder(BorderFactory.createEmptyBorder(padTop, padLeft, padBottom, padRight));
+        return panel;
+    }
+
+    public static JPanel createAccentCardPanel(Color accentColor, int padTop, int padLeft, int padBottom, int padRight) {
+        RoundedCardPanel panel = new RoundedCardPanel(4, CARD_WHITE, BORDER_LIGHT, null);
+        panel.setBorder(BorderFactory.createEmptyBorder(padTop, padLeft, padBottom, padRight));
+        return panel;
+    }
+
+    /**
+     * Panel permukaan kertas dengan sudut 4px khas aplikasi desktop native.
      */
     public static class RoundedCardPanel extends JPanel {
 
         private final int radius;
         private final Color fillColor;
         private final Color borderColor;
-        private final Color topAccentColor;
 
-        public RoundedCardPanel(int radius, Color fillColor, Color borderColor, Color topAccentColor) {
-            this.radius = Math.min(radius, 12);
+        public RoundedCardPanel(int radius, Color fillColor, Color borderColor, Color unusedAccent) {
+            this.radius = Math.min(radius, 5);
             this.fillColor = fillColor != null ? fillColor : CARD_WHITE;
             this.borderColor = borderColor;
-            this.topAccentColor = topAccentColor;
             setOpaque(false);
         }
 
@@ -178,24 +135,13 @@ public class UIStyle {
             int w = getWidth();
             int h = getHeight();
 
-            // Bayangan elevasi lembut di bawah kartu
-            g2.setColor(new Color(15, 23, 42, 14));
-            g2.fillRoundRect(1, 2, w - 2, h - 2, radius, radius);
-
-            // Permukaan kartu utama (selalu gunakan fillColor agar tidak ditimpa abu-abu Windows L&F)
             g2.setColor(fillColor);
-            g2.fillRoundRect(0, 0, w - 2, h - 3, radius, radius);
-
-            // Garis aksen tipis opsional di sisi kiri kartu KPI
-            if (topAccentColor != null) {
-                g2.setColor(topAccentColor);
-                g2.fillRoundRect(0, 10, 4, Math.max(12, h - 23), 4, 4);
-            }
+            g2.fillRoundRect(0, 0, w - 1, h - 1, radius, radius);
 
             if (borderColor != null) {
                 g2.setColor(borderColor);
                 g2.setStroke(new BasicStroke(1f));
-                g2.drawRoundRect(0, 0, w - 2, h - 3, radius, radius);
+                g2.drawRoundRect(0, 0, w - 1, h - 1, radius, radius);
             }
 
             g2.dispose();
@@ -204,7 +150,7 @@ public class UIStyle {
     }
 
     /**
-     * Tombol Kustom Modern dengan radius 8px dan transisi warna halus.
+     * Tombol Desktop Utilitarian dengan sudut 4px dan border tegas.
      */
     public static class ModernButton extends JButton {
 
@@ -222,7 +168,7 @@ public class UIStyle {
             this.hoverBg = hoverBg;
             this.pressBg = pressBg;
             this.borderCol = borderCol;
-            this.radius = Math.min(radius, 8);
+            this.radius = Math.min(radius, 4);
 
             setFont(FONT_BOLD);
             setForeground(textCol);
@@ -231,8 +177,8 @@ public class UIStyle {
             setBorderPainted(false);
             setOpaque(false);
             setCursor(new Cursor(Cursor.HAND_CURSOR));
-            setMargin(new Insets(7, 14, 7, 14));
-            setBorder(BorderFactory.createEmptyBorder(7, 14, 7, 14));
+            setMargin(new Insets(6, 12, 6, 12));
+            setBorder(BorderFactory.createEmptyBorder(6, 12, 6, 12));
 
             addMouseListener(new MouseAdapter() {
                 @Override
@@ -272,7 +218,7 @@ public class UIStyle {
 
             Color activeColor = baseBg;
             if (!isEnabled()) {
-                activeColor = new Color(226, 232, 240);
+                activeColor = new Color(220, 216, 208);
             } else if (pressed) {
                 activeColor = pressBg;
             } else if (hovered) {
@@ -280,7 +226,7 @@ public class UIStyle {
             }
 
             g2.setColor(activeColor);
-            g2.fillRoundRect(0, 0, w, h, radius, radius);
+            g2.fillRoundRect(0, 0, w - 1, h - 1, radius, radius);
 
             if (borderCol != null) {
                 g2.setColor(borderCol);
@@ -293,65 +239,53 @@ public class UIStyle {
         }
     }
 
-    /**
-     * Membuat tombol aksi utama berwarna emerald.
-     */
     public static JButton createPrimaryButton(String text) {
         return new ModernButton(
                 text,
                 PRIMARY_GREEN,
                 PRIMARY_HOVER,
-                new Color(6, 95, 70),
-                Color.WHITE,
-                null,
-                8
+                new Color(18, 45, 31),
+                new Color(250, 248, 244),
+                new Color(24, 58, 41),
+                4
         );
     }
 
-    /**
-     * Membuat tombol aksi sekunder (putih bersih dengan border slate tipis).
-     */
     public static JButton createSecondaryButton(String text) {
         return new ModernButton(
                 text,
-                Color.WHITE,
-                new Color(241, 245, 249),
-                new Color(226, 232, 240),
+                new Color(244, 241, 234),
+                new Color(234, 229, 219),
+                new Color(222, 216, 204),
                 TEXT_DARK,
                 INPUT_BORDER,
-                8
+                4
         );
     }
 
-    /**
-     * Membuat tombol aksi hapus dengan gaya merah tenang (subtle danger outline / fill).
-     */
     public static JButton createDangerButton(String text) {
         return new ModernButton(
                 text,
-                new Color(254, 242, 242),
-                new Color(254, 226, 226),
-                new Color(252, 165, 165),
+                new Color(248, 237, 235),
+                new Color(242, 222, 219),
+                new Color(232, 202, 198),
                 DANGER_RED,
-                new Color(252, 165, 165),
-                8
+                new Color(214, 168, 164),
+                4
         );
     }
 
-    /**
-     * Menata input JTextField dengan border 1px yang rapi dan focus ring emerald.
-     */
     public static void styleTextField(final JTextField field) {
         field.setFont(FONT_BODY);
         field.setForeground(TEXT_DARK);
         field.setBackground(Color.WHITE);
         final Border normalBorder = BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(INPUT_BORDER, 1),
-                BorderFactory.createEmptyBorder(6, 10, 6, 10)
+                BorderFactory.createEmptyBorder(5, 9, 5, 9)
         );
         final Border focusBorder = BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(PRIMARY_GREEN, 1),
-                BorderFactory.createEmptyBorder(6, 10, 6, 10)
+                BorderFactory.createEmptyBorder(5, 9, 5, 9)
         );
         field.setBorder(normalBorder);
         field.addFocusListener(new FocusAdapter() {
@@ -367,9 +301,6 @@ public class UIStyle {
         });
     }
 
-    /**
-     * Menata JComboBox agar serasi dengan input form.
-     */
     public static void styleComboBox(JComboBox<?> combo) {
         combo.setFont(FONT_BODY);
         combo.setBackground(Color.WHITE);
@@ -378,23 +309,23 @@ public class UIStyle {
     }
 
     /**
-     * Menata JTable dengan header abu-abu terang bersih (gaya aplikasi desktop modern),
-     * garis pemisah horizontal tipis, dan sorotan baris emerald lembut.
+     * Menata JTable bergaya buku besar (Ledger Table): garis grid tipis hangat,
+     * header linen tegas, dan selang-seling warna kertas halus.
      */
     public static void styleTable(JTable table) {
         table.setFont(FONT_BODY);
-        table.setRowHeight(34);
-        table.setGridColor(new Color(241, 245, 249));
-        table.setSelectionBackground(LIGHT_GREEN_BG);
-        table.setSelectionForeground(new Color(6, 78, 59));
-        table.setShowVerticalLines(false);
+        table.setRowHeight(30);
+        table.setGridColor(new Color(230, 226, 216));
+        table.setSelectionBackground(new Color(216, 228, 220));
+        table.setSelectionForeground(TEXT_DARK);
+        table.setShowVerticalLines(true);
         table.setShowHorizontalLines(true);
-        table.setIntercellSpacing(new Dimension(0, 1));
+        table.setIntercellSpacing(new Dimension(1, 1));
         table.setFillsViewportHeight(true);
-        table.setBackground(Color.WHITE);
+        table.setBackground(CARD_WHITE);
 
         JTableHeader header = table.getTableHeader();
-        header.setPreferredSize(new Dimension(header.getWidth(), 34));
+        header.setPreferredSize(new Dimension(header.getWidth(), 31));
         header.setReorderingAllowed(false);
 
         header.setDefaultRenderer(new DefaultTableCellRenderer() {
@@ -404,11 +335,11 @@ public class UIStyle {
                 JLabel lbl = (JLabel) super.getTableCellRendererComponent(tbl, value, isSelected, hasFocus, row, column);
                 lbl.setFont(FONT_SMALL_BOLD);
                 lbl.setBackground(TABLE_HEADER_BG);
-                lbl.setForeground(TEXT_MUTED);
+                lbl.setForeground(new Color(72, 69, 62));
                 lbl.setOpaque(true);
                 lbl.setBorder(BorderFactory.createCompoundBorder(
-                        BorderFactory.createMatteBorder(0, 0, 1, 0, BORDER_LIGHT),
-                        BorderFactory.createEmptyBorder(0, 12, 0, 12)
+                        BorderFactory.createMatteBorder(0, 0, 1, 1, BORDER_LIGHT),
+                        BorderFactory.createEmptyBorder(0, 10, 0, 10)
                 ));
                 return lbl;
             }
@@ -420,16 +351,16 @@ public class UIStyle {
                     boolean isSelected, boolean hasFocus, int row, int column) {
                 Component c = super.getTableCellRendererComponent(tbl, value, isSelected, hasFocus, row, column);
                 if (isSelected) {
-                    c.setBackground(LIGHT_GREEN_BG);
-                    c.setForeground(new Color(6, 78, 59));
+                    c.setBackground(new Color(216, 228, 220));
+                    c.setForeground(TEXT_DARK);
                     setFont(FONT_BOLD);
                 } else {
-                    c.setBackground(Color.WHITE);
+                    c.setBackground(row % 2 == 0 ? CARD_WHITE : new Color(244, 241, 235));
                     c.setForeground(TEXT_DARK);
                     setFont(FONT_BODY);
                 }
                 if (c instanceof JLabel) {
-                    ((JLabel) c).setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 12));
+                    ((JLabel) c).setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
                 }
                 return c;
             }
@@ -437,8 +368,8 @@ public class UIStyle {
     }
 
     /**
-     * Panel Grafik Batang Horizontal Minimalis dengan dukungan scroll roda mouse (Mouse Wheel)
-     * otomatis apabila jumlah baris melebihi tinggi panel.
+     * Grafik Batang Horizontal bergaya Swiss Tabular Ledger (batang persegi presisi 2px,
+     * garis pemisah baris tipis, angka rata kanan tabular, dan dukungan scroll mouse).
      */
     public static class GrafikBarPanel extends RoundedCardPanel {
 
@@ -447,15 +378,15 @@ public class UIStyle {
         private double totalNilai = 0.0;
         private final Color warnaBar;
         private int scrollOffsetY = 0;
-        private static final int MIN_ROW_HEIGHT = 24;
-        private static final int CHART_TOP_OFFSET = 46;
-        private static final int CHART_BOTTOM_PAD = 12;
+        private static final int MIN_ROW_HEIGHT = 26;
+        private static final int CHART_TOP_OFFSET = 42;
+        private static final int CHART_BOTTOM_PAD = 10;
 
         public GrafikBarPanel(String judulGrafik, Color warnaUtama) {
-            super(10, CARD_WHITE, BORDER_LIGHT, null);
+            super(4, CARD_WHITE, BORDER_LIGHT, null);
             this.judulGrafik = judulGrafik;
             this.warnaBar = warnaUtama;
-            setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
+            setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
             setPreferredSize(new Dimension(380, 220));
 
             addMouseWheelListener(new MouseWheelListener() {
@@ -504,23 +435,22 @@ public class UIStyle {
 
             int width = getWidth();
             int height = getHeight();
-            int padX = 18;
-            int yHeader = 25;
+            int padX = 16;
 
-            // Judul Grafik
-            g2.setFont(FONT_SUBTITLE);
-            g2.setColor(TEXT_DARK);
-            g2.drawString(judulGrafik, padX, yHeader);
-
-            // Garis pemisah header
+            // Header bar panel grafik dengan latar linen tipis
+            g2.setColor(TABLE_HEADER_BG);
+            g2.fillRect(1, 1, width - 2, 33);
             g2.setColor(BORDER_LIGHT);
-            g2.setStroke(new BasicStroke(1f));
-            g2.drawLine(padX, 36, width - padX, 36);
+            g2.drawLine(1, 34, width - 2, 34);
+
+            g2.setFont(FONT_BOLD);
+            g2.setColor(TEXT_DARK);
+            g2.drawString(judulGrafik, padX, 22);
 
             if (dataNilai == null || dataNilai.isEmpty() || totalNilai <= 0) {
                 g2.setFont(FONT_BODY);
                 g2.setColor(TEXT_MUTED);
-                g2.drawString("Belum ada data untuk ditampilkan.", padX, height / 2);
+                g2.drawString("Belum ada data tercatat.", padX, height / 2);
                 g2.dispose();
                 return;
             }
@@ -534,78 +464,83 @@ public class UIStyle {
 
             int availableH = Math.max(40, height - CHART_TOP_OFFSET - CHART_BOTTOM_PAD);
             int count = Math.max(1, dataNilai.size());
-            int rowHeight = Math.min(30, Math.max(MIN_ROW_HEIGHT, availableH / count));
+            int rowHeight = Math.min(32, Math.max(MIN_ROW_HEIGHT, availableH / count));
             int totalContentH = count * rowHeight;
             int maxScroll = Math.max(0, totalContentH - availableH);
             if (scrollOffsetY > maxScroll) {
                 scrollOffsetY = maxScroll;
             }
 
-            int barHeight = Math.max(8, Math.min(11, rowHeight - 13));
-            int labelWidth = 140;
+            int barHeight = 9;
+            int labelWidth = 142;
             int valueTextWidth = 118;
             int rightMargin = (maxScroll > 0) ? (padX + 8) : padX;
             int barMaxWidth = Math.max(48, width - padX - rightMargin - labelWidth - valueTextWidth);
 
-            // Batasi area gambar baris agar tidak melewati header atau batas bawah kartu saat di-scroll
             Shape oldClip = g2.getClip();
-            g2.clipRect(1, CHART_TOP_OFFSET - 2, width - 2, availableH + 4);
+            g2.clipRect(1, 35, width - 2, height - 37);
 
-            g2.setFont(FONT_SMALL);
-            FontMetrics fm = g2.getFontMetrics();
+            FontMetrics fmLabel = g2.getFontMetrics(FONT_BODY);
+            FontMetrics fmMono = g2.getFontMetrics(FONT_MONO);
             int y = CHART_TOP_OFFSET - scrollOffsetY;
 
             for (Map.Entry<String, Double> entry : dataNilai.entrySet()) {
-                if (y + rowHeight >= CHART_TOP_OFFSET - 4 && y <= CHART_TOP_OFFSET + availableH + 4) {
+                if (y + rowHeight >= 35 && y <= height) {
                     String label = entry.getKey();
-                    if (label.length() > 21) {
-                        label = label.substring(0, 19) + "..";
+                    if (label.length() > 22) {
+                        label = label.substring(0, 20) + "..";
                     }
                     double nilai = entry.getValue() != null ? entry.getValue() : 0.0;
                     double persen = (totalNilai > 0) ? (nilai / totalNilai) * 100.0 : 0.0;
 
                     int barY = y + (rowHeight - barHeight) / 2;
-                    int textY = y + (rowHeight + fm.getAscent() - fm.getDescent()) / 2 - 1;
+                    int textY = y + (rowHeight + fmLabel.getAscent() - fmLabel.getDescent()) / 2 - 1;
 
-                    g2.setFont(FONT_SMALL);
+                    // Garis pemisah baris tipis
+                    g2.setColor(new Color(238, 234, 226));
+                    g2.drawLine(padX, y + rowHeight - 1, width - rightMargin, y + rowHeight - 1);
+
+                    g2.setFont(FONT_BODY);
                     g2.setColor(TEXT_DARK);
                     g2.drawString(label, padX, textY);
 
+                    // Track persegi presisi
                     int barX = padX + labelWidth;
-                    g2.setColor(new Color(241, 245, 249));
-                    g2.fillRoundRect(barX, barY, barMaxWidth, barHeight, 6, 6);
+                    g2.setColor(new Color(235, 231, 223));
+                    g2.fillRect(barX, barY, barMaxWidth, barHeight);
 
                     int fillWidth = (int) Math.round((nilai / nilaiMaks) * barMaxWidth);
-                    if (nilai > 0 && fillWidth < 6) {
-                        fillWidth = 6;
+                    if (nilai > 0 && fillWidth < 3) {
+                        fillWidth = 3;
                     }
                     if (fillWidth > 0) {
                         g2.setColor(warnaBar);
-                        g2.fillRoundRect(barX, barY, fillWidth, barHeight, 6, 6);
+                        g2.fillRect(barX, barY, fillWidth, barHeight);
                     }
 
-                    String infoNilai = String.format("%,.0f g  (%.1f%%)", nilai, persen);
-                    g2.setFont(FONT_SMALL_BOLD);
+                    // Angka rata kanan menggunakan font monospace tabular
+                    String infoNilai = String.format("%,6.0f g  %5.1f%%", nilai, persen);
+                    g2.setFont(FONT_MONO);
                     g2.setColor(nilai > 0 ? TEXT_DARK : TEXT_MUTED);
-                    g2.drawString(infoNilai, barX + barMaxWidth + 10, textY);
+                    int valWidth = fmMono.stringWidth(infoNilai);
+                    g2.drawString(infoNilai, width - rightMargin - valWidth, textY);
                 }
                 y += rowHeight;
             }
 
             g2.setClip(oldClip);
 
-            // Indikator Scrollbar tipis di sisi kanan jika konten melebihi tinggi kartu
             if (maxScroll > 0) {
-                int trackX = width - 8;
+                int trackX = width - 7;
                 int trackY = CHART_TOP_OFFSET;
                 int trackH = availableH;
-                g2.setColor(new Color(241, 245, 249));
-                g2.fillRoundRect(trackX, trackY, 4, trackH, 4, 4);
+                g2.setColor(new Color(232, 228, 220));
+                g2.fillRect(trackX, trackY, 3, trackH);
 
-                int thumbH = Math.max(20, (int) ((double) availableH / totalContentH * trackH));
+                int thumbH = Math.max(18, (int) ((double) availableH / totalContentH * trackH));
                 int thumbY = trackY + (int) ((double) scrollOffsetY / maxScroll * (trackH - thumbH));
-                g2.setColor(new Color(203, 213, 225));
-                g2.fillRoundRect(trackX, thumbY, 4, thumbH, 4, 4);
+                g2.setColor(new Color(172, 166, 154));
+                g2.fillRect(trackX, thumbY, 3, thumbH);
             }
 
             g2.dispose();

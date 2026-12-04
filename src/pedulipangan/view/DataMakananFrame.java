@@ -71,9 +71,9 @@ public class DataMakananFrame extends JPanel {
     }
 
     private void initComponents() {
-        setLayout(new BorderLayout(14, 14));
+        setLayout(new BorderLayout(12, 12));
         setOpaque(false);
-        setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
+        setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
 
         // 1. Panel Filter & Pencarian di bagian Atas
         JPanel filterCard = UIStyle.createCardPanel(14, 18, 14, 18);

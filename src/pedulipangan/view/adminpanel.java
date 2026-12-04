@@ -85,13 +85,17 @@ public class adminpanel extends JPanel {
     }
 
     private void initComponents() {
-        setLayout(new BorderLayout(14, 14));
+        setLayout(new BorderLayout(12, 12));
         setOpaque(false);
-        setBorder(BorderFactory.createEmptyBorder(18, 24, 18, 24));
+        setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
 
-        // 1. Baris Konteks Sesi & Ringkasan Sistem (Tenang & Ringkas)
-        JPanel contextBar = UIStyle.createCardPanel(12, 18, 12, 18);
-        contextBar.setLayout(new BorderLayout(12, 0));
+        // 1. Baris Konteks Sesi & Ringkasan Sistem
+        JPanel contextBar = new JPanel(new BorderLayout(12, 0));
+        contextBar.setBackground(UIStyle.TABLE_HEADER_BG);
+        contextBar.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(UIStyle.BORDER_LIGHT, 1),
+                BorderFactory.createEmptyBorder(10, 16, 10, 16)
+        ));
 
         lblSesiInfo = new JLabel("Sesi Aktif: -");
         lblSesiInfo.setFont(UIStyle.FONT_BOLD);

@@ -53,9 +53,9 @@ public class AnalisisFrame extends JPanel {
     }
 
     private void initComponents() {
-        setLayout(new BorderLayout(14, 14));
+        setLayout(new BorderLayout(12, 12));
         setOpaque(false);
-        setBorder(BorderFactory.createEmptyBorder(18, 24, 18, 24));
+        setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
 
         // 1. Panel Kontrol Pengurutan (Sorting) di Atas
         JPanel topBar = UIStyle.createCardPanel(12, 18, 12, 18);
@@ -152,9 +152,12 @@ public class AnalisisFrame extends JPanel {
         add(centerContainer, BorderLayout.CENTER);
 
         // 3. Panel Bawah: Kesimpulan Evaluasi & Rekomendasi Pengelola Kantin
-        JPanel recomCard = new UIStyle.RoundedCardPanel(12, UIStyle.LIGHT_GREEN_BG, UIStyle.SOFT_GREEN_BORDER, UIStyle.PRIMARY_GREEN);
-        recomCard.setLayout(new BorderLayout(8, 4));
-        recomCard.setBorder(BorderFactory.createEmptyBorder(14, 20, 14, 18));
+        JPanel recomCard = new JPanel(new BorderLayout(8, 3));
+        recomCard.setBackground(UIStyle.TABLE_HEADER_BG);
+        recomCard.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(UIStyle.BORDER_LIGHT, 1),
+                BorderFactory.createEmptyBorder(11, 16, 11, 16)
+        ));
 
         JLabel lblRecomHeader = new JLabel("Kesimpulan Evaluasi & Rekomendasi");
         lblRecomHeader.setFont(UIStyle.FONT_BOLD);
