@@ -202,7 +202,10 @@ PeduliPangan-App/
 │           ├── AnalisisFrame.java
 │           ├── LaporanFrame.java
 │           └── adminpanel.java
-├── jalankan.bat                         # Script kompilasi & jalankan aplikasi (Windows)
+├── scripts/
+│   └── live_reload.ps1                  # Watcher kompilasi & auto-reload UI/fitur otomatis
+├── jalankan.bat                         # Script kompilasi & restart cepat aplikasi (Windows)
+├── jalankan_live.bat                    # Script Mode Live Reload (auto-update saat edit UI/fitur)
 ├── PEMETAAN_MODUL_PRAKTIKUM.md          # Pemetaan lengkap Modul 1 s/d Modul 8 beserta bukti kode
 ├── DOKUMENTASI_SISTEM.md                # Dokumentasi analisis, perancangan & pengujian lengkap
 └── README.md
@@ -213,10 +216,22 @@ PeduliPangan-App/
 ## 7. Cara Menjalankan Aplikasi
 
 ### Opsi 1: Menggunakan Script Batch (Windows)
-Klik dua kali atau jalankan `jalankan.bat` melalui terminal PowerShell / CMD:
-```powershell
-.\jalankan.bat
-```
+- **Jalankan / Refresh Cepat (Normal):**  
+  Klik dua kali `jalankan.bat` atau jalankan lewat PowerShell / CMD (otomatis menutup jendela lama jika masih terbuka, mengompilasi ulang kode terbaru, lalu membuka jendela baru tanpa mengunci terminal):
+  ```powershell
+  .\jalankan.bat
+  ```
+- **Mode Live Reload (Otomatis Update saat Edit UI / Fitur):**  
+  Klik dua kali `jalankan_live.bat` atau jalankan perintah berikut. Setiap kali ada file `.java` yang disimpan/diubah, aplikasi otomatis dikompilasi ulang dan dimuat ulang langsung ke halaman/menu terakhir yang sedang Anda buka:
+  ```powershell
+  .\jalankan_live.bat
+  # atau:
+  .\jalankan.bat live
+  ```
+- **Jalankan Pengujian Otomatis via `.bat`:**
+  ```powershell
+  .\jalankan.bat test
+  ```
 
 ### Opsi 2: Kompilasi & Jalankan Manual via Terminal
 ```powershell

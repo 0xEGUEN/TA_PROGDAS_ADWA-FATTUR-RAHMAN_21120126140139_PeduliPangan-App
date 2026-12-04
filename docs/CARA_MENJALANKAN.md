@@ -17,17 +17,27 @@ Dokumen ini menjelaskan langkah-langkah lengkap untuk mengompilasi dan menjalank
 
 ---
 
-## 2. Cara 1: Menggunakan Script Otomatis `jalankan.bat` (Paling Cepat di Windows)
+## 2. Cara 1: Menggunakan Script Otomatis `jalankan.bat` & `jalankan_live.bat` (Windows)
 
+### A. Mode Normal & Refresh Cepat (`jalankan.bat`)
 1. Buka folder proyek `PeduliPangan-App` (atau `tugas akhir`).
 2. Klik dua kali (*double-click*) file **`jalankan.bat`**, atau jalankan lewat PowerShell / CMD:
    ```powershell
    .\jalankan.bat
    ```
-3. Script tersebut akan otomatis:
-   - Membuat folder `build/` (jika belum ada).
-   - Mengompilasi seluruh file `.java` di dalam folder `src/`.
-   - Membuka jendela **Login PeduliPangan**.
+3. Script ini dapat dijalankan **kapan saja** (termasuk saat aplikasi sedang terbuka setelah Anda mengupdate fitur/UI) karena otomatis:
+   - Mengompilasi seluruh file `.java` ke folder staging secara aman (jika ada *error* sintaks, jendela lama tidak ikut tertutup).
+   - Menutup jendela `PeduliPangan` lama yang masih berjalan agar tidak menumpuk.
+   - Membuka jendela aplikasi versi terbaru tanpa mengunci (*blocking*) terminal.
+
+### B. Mode Live Auto-Reload saat Update UI / Fitur (`jalankan_live.bat`)
+Jika Anda sedang mengubah desain UI atau menambahkan fitur baru dan ingin tampilan aplikasi ter-update otomatis setiap kali file `.java` disimpan:
+1. Klik dua kali **`jalankan_live.bat`** atau jalankan di terminal:
+   ```powershell
+   .\jalankan_live.bat
+   ```
+   *(Atau `.\jalankan.bat live`)*
+2. Aplikasi akan langsung masuk ke `DashboardFrame` dengan indikator **`LIVE RELOAD`**, memantau folder `src/`, dan setiap ada perubahan file `.java` akan otomatis mengompilasi ulang serta me-*reload* jendela tepat di menu & posisi layar terakhir yang sedang Anda lihat.
 
 ---
 

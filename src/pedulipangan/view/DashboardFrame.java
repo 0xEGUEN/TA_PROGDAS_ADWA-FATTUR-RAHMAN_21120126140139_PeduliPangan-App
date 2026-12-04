@@ -13,12 +13,19 @@ import java.awt.Graphics2D;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Path2D;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Map;
+import java.util.Properties;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -44,7 +51,22 @@ import pedulipangan.service.SortingService;
 @SuppressWarnings("serial")
 public class DashboardFrame extends JFrame {
 
+    // [MODUL 1 - Array 2 Dimensi (String[][])]
+    // Daftar Menu Navigasi (Array 2D)
+    private static final String[][] DEFINISI_MENU = {
+        {"0", "Ringkasan", "DASHBOARD", "Ringkasan Evaluasi", "Statistik pemborosan makanan kantin secara keseluruhan"},
+        {"1", "Catat Sisa", "INPUT", "Catat Sisa Makanan", "Input pencatatan harian sisa konsumsi makanan kantin"},
+        {"2", "Data Catatan", "DATA", "Data Catatan Sisa", "Kelola, saring, dan cari riwayat catatan sisa makanan"},
+        {"3", "Analisis", "ANALISIS", "Analisis Pemborosan", "Peringkat pemborosan, distribusi penyebab, dan matriks 7 hari"},
+        {"4", "Laporan", "LAPORAN", "Laporan Berkala", "Pratinjau, cetak, dan ekspor laporan harian, mingguan, atau bulanan"},
+        {"5", "Pengaturan Admin", "ADMIN", "Pengaturan & Akun", "Kelola akun pengguna, password login, dan master kategori"}
+    };
+
+    private static final File DEV_STATE_FILE = new File("build/.dev_state.properties");
+
     private final Pengguna penggunaAktif;
+    private final boolean devMode;
+    private int activeMenuIndex = 0;
     private final AuthService authService;
     private final MakananService makananService;
     private final SearchingService searchingService;
@@ -83,9 +105,14 @@ public class DashboardFrame extends JFrame {
     private JLabel lblSidebarRoleUser;
 
     public DashboardFrame(Pengguna pengguna) {
+        this(pengguna, false);
+    }
+
+    public DashboardFrame(Pengguna pengguna, boolean devMode) {
         this.penggunaAktif = pengguna != null
                 ? pengguna
                 : new Pengguna(1, "admin", "", "Pengelola Kantin", "PENGELOLA");
+        this.devMode = devMode;
         this.authService = new AuthService();
         this.makananService = new MakananService();
         this.searchingService = new SearchingService();
@@ -95,6 +122,10 @@ public class DashboardFrame extends JFrame {
 
         initComponents();
         segarkanSeluruhHalaman();
+        if (this.devMode) {
+            pulihkanStatusDev();
+            pasangPenyimpanStatusDev();
+        }
     }
 
     private void initComponents() {
@@ -208,25 +239,14 @@ public class DashboardFrame extends JFrame {
         sidebar.add(lblNavGroup);
         sidebar.add(Box.createRigidArea(new Dimension(0, 8)));
 
-        // [MODUL 1 - Array 2 Dimensi (String[][])]
-        // Daftar Menu Navigasi (Array 2D)
-        final String[][] definisiMenu = {
-            {"0", "Ringkasan", "DASHBOARD", "Ringkasan Evaluasi", "Statistik pemborosan makanan kantin secara keseluruhan"},
-            {"1", "Catat Sisa", "INPUT", "Catat Sisa Makanan", "Input pencatatan harian sisa konsumsi makanan kantin"},
-            {"2", "Data Catatan", "DATA", "Data Catatan Sisa", "Kelola, saring, dan cari riwayat catatan sisa makanan"},
-            {"3", "Analisis", "ANALISIS", "Analisis Pemborosan", "Peringkat pemborosan, distribusi penyebab, dan matriks 7 hari"},
-            {"4", "Laporan", "LAPORAN", "Laporan Berkala", "Pratinjau, cetak, dan ekspor laporan harian, mingguan, atau bulanan"},
-            {"5", "Pengaturan Admin", "ADMIN", "Pengaturan & Akun", "Kelola akun pengguna, password login, dan master kategori"}
-        };
-
         // [MODUL 1 - Array 1 Dimensi] & [MODUL 3 - Perulangan For]
-        daftarTombolMenu = new SidebarMenuButton[definisiMenu.length];
-        for (int i = 0; i < definisiMenu.length; i++) {
+        daftarTombolMenu = new SidebarMenuButton[DEFINISI_MENU.length];
+        for (int i = 0; i < DEFINISI_MENU.length; i++) {
             final int indexMenu = i;
-            final String labelMenu = definisiMenu[i][1];
-            final String cardKey = definisiMenu[i][2];
-            final String judulHeader = definisiMenu[i][3];
-            final String subHeader = definisiMenu[i][4];
+            final String labelMenu = DEFINISI_MENU[i][1];
+            final String cardKey = DEFINISI_MENU[i][2];
+            final String judulHeader = DEFINISI_MENU[i][3];
+            final String subHeader = DEFINISI_MENU[i][4];
 
             SidebarMenuButton btn = new SidebarMenuButton(i, labelMenu, i == 0);
             btn.addActionListener(new ActionListener() {
@@ -410,6 +430,7 @@ public class DashboardFrame extends JFrame {
     }
 
     private void pindahHalaman(int indexAktif, String cardKey, String judulHeader, String subHeader) {
+        this.activeMenuIndex = indexAktif;
         for (int i = 0; i < daftarTombolMenu.length; i++) {
             daftarTombolMenu[i].setActive(i == indexAktif);
         }
@@ -417,6 +438,9 @@ public class DashboardFrame extends JFrame {
         lblHeaderSub.setText(subHeader);
         segarkanSeluruhHalaman();
         cardLayout.show(contentContainer, cardKey);
+        if (devMode) {
+            simpanStatusDev();
+        }
     }
 
     private JPanel buatHeaderBar() {
@@ -444,6 +468,19 @@ public class DashboardFrame extends JFrame {
 
         JPanel rightBadgeBox = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
         rightBadgeBox.setOpaque(false);
+
+        if (devMode) {
+            JLabel lblDevBadge = new JLabel("LIVE RELOAD");
+            lblDevBadge.setFont(UIStyle.FONT_SMALL_BOLD);
+            lblDevBadge.setOpaque(true);
+            lblDevBadge.setBackground(UIStyle.LIGHT_GREEN_BG);
+            lblDevBadge.setForeground(UIStyle.PRIMARY_GREEN);
+            lblDevBadge.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(UIStyle.SOFT_GREEN_BORDER, 1),
+                    BorderFactory.createEmptyBorder(4, 10, 4, 10)
+            ));
+            rightBadgeBox.add(lblDevBadge);
+        }
 
         JLabel lblDatePill = new JLabel(LocalDate.now().toString());
         lblDatePill.setFont(UIStyle.FONT_SMALL_BOLD);
@@ -630,6 +667,70 @@ public class DashboardFrame extends JFrame {
         }
         if (panelAdmin != null) {
             panelAdmin.muatDataAdmin();
+        }
+    }
+
+    private void pasangPenyimpanStatusDev() {
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentMoved(ComponentEvent e) {
+                if (isShowing()) {
+                    simpanStatusDev();
+                }
+            }
+
+            @Override
+            public void componentResized(ComponentEvent e) {
+                if (isShowing()) {
+                    simpanStatusDev();
+                }
+            }
+        });
+    }
+
+    private void simpanStatusDev() {
+        try {
+            File parent = DEV_STATE_FILE.getParentFile();
+            if (parent != null && !parent.exists()) {
+                parent.mkdirs();
+            }
+            Properties props = new Properties();
+            props.setProperty("menuIndex", String.valueOf(activeMenuIndex));
+            props.setProperty("x", String.valueOf(getX()));
+            props.setProperty("y", String.valueOf(getY()));
+            props.setProperty("w", String.valueOf(getWidth()));
+            props.setProperty("h", String.valueOf(getHeight()));
+            props.setProperty("extendedState", String.valueOf(getExtendedState()));
+            try (FileOutputStream fos = new FileOutputStream(DEV_STATE_FILE)) {
+                props.store(fos, "PeduliPangan Live Reload State");
+            }
+        } catch (IOException ignored) {
+        }
+    }
+
+    private void pulihkanStatusDev() {
+        if (!DEV_STATE_FILE.exists()) {
+            return;
+        }
+        Properties props = new Properties();
+        try (FileInputStream fis = new FileInputStream(DEV_STATE_FILE)) {
+            props.load(fis);
+            int idx = Integer.parseInt(props.getProperty("menuIndex", "0"));
+            if (idx >= 0 && idx < DEFINISI_MENU.length) {
+                pindahHalaman(idx, DEFINISI_MENU[idx][2], DEFINISI_MENU[idx][3], DEFINISI_MENU[idx][4]);
+            }
+            int w = Integer.parseInt(props.getProperty("w", String.valueOf(getWidth())));
+            int h = Integer.parseInt(props.getProperty("h", String.valueOf(getHeight())));
+            int x = Integer.parseInt(props.getProperty("x", String.valueOf(getX())));
+            int y = Integer.parseInt(props.getProperty("y", String.valueOf(getY())));
+            int extState = Integer.parseInt(props.getProperty("extendedState", "0"));
+            if (w >= 800 && h >= 550) {
+                setBounds(x, y, w, h);
+            }
+            if ((extState & JFrame.MAXIMIZED_BOTH) == JFrame.MAXIMIZED_BOTH) {
+                setExtendedState(JFrame.MAXIMIZED_BOTH);
+            }
+        } catch (Exception ignored) {
         }
     }
 
